@@ -225,18 +225,6 @@ footer p{margin:6px 0}
 .fs .msg.ok{color:#1d7a4c}
 .track{height:3px;background:var(--line)}
 .track i{display:block;height:100%;background:var(--gold);transition:width .3s}
-.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.days::-webkit-scrollbar{display:none}
-.day{flex:none;border:1px solid var(--line);background:#fff;border-radius:2px;padding:8px 0;width:64px;text-align:center;font-size:11px;color:var(--muted);letter-spacing:1px}
-.day b{display:block;font-size:15px;color:var(--ink);font-weight:500;letter-spacing:0}
-.day.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.day:disabled{opacity:.4;cursor:not-allowed}
-.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.slot{border:1px solid var(--line);background:#fff;border-radius:2px;padding:11px 8px;text-align:center;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
-.slot small{display:block;font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:1px}
-.slot small.few{color:var(--accent)}
-.slot.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.slot:disabled{opacity:.45;cursor:not-allowed;background:#f4f0e9}
 .osum .tot{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-weight:600;color:var(--ink)}
 .osum .free{color:#1d7a4c}
 /* paynow */
@@ -414,27 +402,20 @@ html[lang=en] .shopee{letter-spacing:1.5px}
 const CONFIG = {
   shopName:   "山姆优选",
   shopNameEn: "SAM'S CHOICE",
-  announce: { zh: "满 S$68 免费送货上门 · 每日 9:00 – 21:00 两个时段配送",
-              en: "Free delivery over S$68 · Two daily slots, 9am – 9pm" },
+  announce: { zh: "满 S$68 免费送货上门 · 通常 2–3 天送达",
+              en: "Free delivery over S$68 · Usually delivered in 2–3 days" },
   eyebrow:  { zh: "Curated Pantry · Singapore", en: "Curated Pantry · Singapore" },
   tagline:  { zh: "甄选好物<br>为生活添一份讲究", en: "Thoughtfully chosen,<br>beautifully everyday." },
   subline:  { zh: "精选零食 · 肉脯卤味 · 果干坚果 · 饮品 · 粮油",
               en: "Snacks · Jerky · Dried Fruits & Nuts · Drinks · Pantry" },
   whatsapp:   "6585880248",          // ← 你的 WhatsApp 号码（含国家码 65，不要 + 和空格）
   email:      "sams.choice.sg@gmail.com",      // ← 你的收单邮箱
-  // 订单后台（Google 表格）地址，部署后填进来；留空则不限制每个时段的单数
+  // 订单后台（Google 表格）地址，部署后填进来；留空则订单只通过 WhatsApp / Email 发给你
   orderApi:   "",
   delivery: {
     fee:        5.80,      // 运费
     freeOver:   68,        // 满多少免运费
-    slots: [               // 送货时段
-      { id: "A", label: "09:00 – 15:00" },
-      { id: "B", label: "15:00 – 21:00" },
-    ],
-    capacity:   6,         // 每个时段最多几单（以订单后台的设置为准）
-    leadDays:   1,         // 最早几天后送（1 = 明天起）
-    daysAhead:  7,         // 可以预约未来几天
-    closedWeekdays: [],    // 不送货的星期，0=周日 … 6=周六，例如 [0]
+    eta: { zh: "2–3 天", en: "2–3 days" },   // 通常几天送达
   },
   paynow: {
     type: "mobile",            // "mobile" = 手机号 PayNow；"uen" = 公司 UEN
@@ -442,7 +423,7 @@ const CONFIG = {
     name: "SAMS CHOICE",       // 收款名（只能用英文，最多 25 个字符）
     demo: true,                // ← 演示二维码：填好真实 PayNow 后改成 false
   },
-  holdMinutes:  30,            // 付款页为顾客保留名额的分钟数
+  holdMinutes:  30,            // 付款页有效时间（分钟）
   allowPickup:  true,
   pickupNote: { zh: "自取地点和时间确认订单时告知。", en: "We'll share the pickup location and time when we confirm your order." },
   disclaimer: { zh: "本店为独立经营的代购店铺，与山姆会员商店 / Walmart 无任何关联。商品图片及信息仅供参考。",
@@ -481,72 +462,72 @@ const CONFIG = {
 const I18N = {
 zh: {
   cart:"购物车", search:"搜索商品…", shopNow:"开始选购",
-  svc1b:()=>`满 $${CONFIG.delivery.freeOver} 包邮`, svc1:"每日两个时段送货上门", svc2b:"专人确认", svc2:"WhatsApp / Email 确认订单", svc3b:"严选好物", svc3:"每一件都亲自挑选",
+  svc1b:()=>`满 $${CONFIG.delivery.freeOver} 包邮`, svc1:()=>`通常 ${L(DL.eta)}送货上门`, svc2b:"专人确认", svc2:"WhatsApp / Email 确认订单", svc3b:"严选好物", svc3:"每一件都亲自挑选",
   allProducts:"全部商品", inStockOnly:"只看有货", sortDefault:"推荐排序", sortNew:"最新上架", sortPa:"价格 低→高", sortPd:"价格 高→低", details:"商品详情",
   cat_all:"全部", cat_meat:"肉脯卤味", cat_fruitnut:"果干坚果", cat_snack:"饼干零食", cat_drink:"饮品", cat_ready:"速食即食", cat_pantry:"粮油调味",
   count:n=>`共 ${n} 件商品`, soldOut:"售罄", onlyLeft:n=>`仅剩 ${n}`, nOpts:n=>`${n} 种规格`, from:" 起", noResults:"没有找到相关商品",
   spec:"规格", qty:"数量", stock:n=>`库存 ${n}`, inCartN:n=>`（购物车已有 ${n}）`, tempSoldOut:"暂时售罄", maxReached:"已达库存上限",
   addToCart:p=>`加入购物车 · ${p}`, restock:"想要补货？WhatsApp 或 Email 联系我们登记。", desc:"商品描述", added:"已加入购物车 ✓",
   freeOk:p=>`✓ 已满 ${p}，免费送货上门`, freeLeft:(l,f)=>`再买 <b>${l}</b> 即可免运费（运费 ${f}）`,
-  cartEmpty:"购物车是空的", browse:"去逛逛", remove:"删除", subtotal:"商品合计", checkout:"去结算", slotsHint:s=>`送货时间每天 ${s}，下一步选择。`,
-  wk:i=>"周"+"日一二三四五六"[i], dayLabel:d=>`${d.getMonth()+1}月${d.getDate()}日 周${"日一二三四五六"[d.getDay()]}`,
-  checking:"查询中…", slotFull:"已约满", seatsLeft:n=>`剩 ${n} 个名额`, slotErr:"暂时无法查询名额，我们会在确认订单时与你核对送货时间。",
+  cartEmpty:"购物车是空的", browse:"去逛逛", remove:"删除", subtotal:"商品合计", checkout:"去结算", etaHint:e=>`通常 ${e}送货上门，具体时间我们会与你约定。`,
+ 
+ 
   shipFee:"运费", freePickup:"自取免运费", free:"免运费", grandTotal:"应付总计", payBtn:p=>`去付款 · ${p}`, payBtn0:"去付款",
   fillInfo:"填写订单信息", name:"姓名", phone:"手机号", phonePh:"例如 9123 4567", shipMethod:"取货方式", delivery:"送货上门", pickup:"自取",
-  deliveryTime:"送货时间", address:"收货地址", addrPh:"街道、门牌号、单位号、邮编",
+  address:"收货地址", addrPh:"街道、门牌号、单位号、邮编",
   contactVia:"订单确认方式", yourEmail:"你的邮箱", emailPh:"name@example.com", errEmail:"请填写正确的邮箱地址", notes:"备注", notesPh:"其他要求",
-  payNote:m=>`下一步用 PayNow 付款，付款后订单才算成立，送货时段为你保留 ${m} 分钟。`, backCart:"← 返回购物车",
-  errName:"请填写姓名", errPhone:"请填写手机号", errAddr:"请填写收货地址", errSlot:"请选择送货时间",
-  holding:"正在为你保留名额…", slotJustFull:"这个时段刚刚约满了，请换一个时段", submitFail:"提交失败，请稍后再试",
+  payNote:m=>`下一步用 PayNow 付款，付款后订单才算成立。付款页 ${m} 分钟内有效。`, backCart:"← 返回购物车",
+  errName:"请填写姓名", errPhone:"请填写手机号", errAddr:"请填写收货地址", 
+  holding:"正在提交订单…",  submitFail:"提交失败，请稍后再试",
   payTitle:"PayNow 付款", amountDue:"应付金额", payTo:"收款 PayNow", payee:"收款名", amount:"金额", ref:"付款备注", copy:"复制", copied:"已复制",
   step1:"打开银行 App 扫描二维码（用手机浏览的话：长按二维码或点「保存二维码」，再在银行 App 里从相册选取）",
   step2:(a,r)=>`核对金额 <b>${a}</b>，付款备注 <b>${r}</b> 已自动填好；手动转账请务必填写这个备注`,
   step3:"付款成功后，回到这里点「我已付款」",
   demoPay:"演示二维码，请勿扫码付款。请通过 WhatsApp 联系我们获取付款方式。",
-  offline:"暂时无法连接订单系统，名额未能自动保留，我们会在核实付款时与你确认送货时间。",
-  saveQR:"保存二维码", paid:"我已付款", deliveryAt:w=>`送货时间：${w}`, backEdit:"← 返回修改订单",
-  expiredSlot:"名额保留已过期。如已付款请照常点「我已付款」，我们会尽量为你安排。", expired:"付款页已过期，如已付款请照常点「我已付款」。",
-  holdCd:(t,isSlot)=>`${isSlot?"送货名额":"订单"}为你保留 <b>${t}</b>，请在此时间内完成付款`,
-  generating:"正在生成订单…", lateFull:r=>`抱歉，保留时间已过，这个时段已被约满。请通过 WhatsApp 或 Email 联系我们，告知付款备注 ${r}，我们会为你改期或退款。`,
+  offline:"暂时无法连接订单系统，请照常付款，我们核实付款后会与你确认订单。",
+  saveQR:"保存二维码", paid:"我已付款",  backEdit:"← 返回修改订单",
+  expired:"付款页已过期，如已付款请照常点「我已付款」。",
+  holdCd:t=>`付款页剩余 <b>${t}</b>，请在此时间内完成付款`,
+  generating:"正在生成订单…", 
   mOrder:"订单", mSpec:"规格", mSub:"商品合计", mFee:"运费", mFree:"免运费", mTotal:"应付总计",
-  mPaid:(a,r)=>`付款: PayNow 已付 ${a}（付款备注 ${r}），请核实`, mName:"姓名", mPhone:"电话", mShip:"取货方式", mWhen:"送货时间", mAddr:"地址", mEmail:"邮箱", mNote:"备注",
-  doneTitle:"订单已生成", orderNo:n=>`订单号 #${n}`, locked:"你的送货时段已锁定。", doneNote:v=>v==="email"?"我们核实付款后会通过 Email 与你确认。<br>请点下面按钮把订单邮件发给我们，方便查询。":"我们核实付款后会通过 WhatsApp 与你确认。<br>请点下面按钮把订单发给我们，方便查询。",
+  mPaid:(a,r)=>`付款: PayNow 已付 ${a}（付款备注 ${r}），请核实`, mName:"姓名", mPhone:"电话", mShip:"取货方式",  mAddr:"地址", mEmail:"邮箱", mNote:"备注",
+  doneTitle:"订单已生成", orderNo:n=>`订单号 #${n}`,  doneNote:v=>v==="email"?"我们核实付款后会通过 Email 与你确认，并约定送货时间。<br>请点下面按钮把订单邮件发给我们，方便查询。":"我们核实付款后会通过 WhatsApp 与你确认，并约定送货时间。<br>请点下面按钮把订单发给我们，方便查询。",
   trustTitle:"深受 Shopee 顾客信赖", trustSub:"同一家店，Shopee 上的真实评价", stRating:"店铺评分", stReviews:"买家评价", stOrders:"累计成交",
   visitShopee:"访问我们的 Shopee 店铺", svcRate:r=>`Shopee ${r} ★`, svcRate2:n=>`${n} 条买家评价`,
   openWa:"打开 WhatsApp 发送订单", openMail:"发送订单邮件", alsoWa:"也可以用 WhatsApp 发送", mailSubj:n=>`新订单 #${n}`, mailHint:e=>`如果没有自动打开邮件 App，请复制订单内容发送到 <b>${e}</b>`, copyOrder:"复制订单内容", cont:"继续购物", copiedOrder:"已复制订单内容",
 },
 en: {
   cart:"Cart", search:"Search products…", shopNow:"Shop now",
-  svc1b:()=>`Free delivery over $${CONFIG.delivery.freeOver}`, svc1:"Two delivery slots daily", svc2b:"Personal service", svc2:"Orders confirmed by WhatsApp / email", svc3b:"Hand-picked", svc3:"Every item personally selected",
+  svc1b:()=>`Free delivery over $${CONFIG.delivery.freeOver}`, svc1:()=>`Delivered to your door in ${L(DL.eta)}`, svc2b:"Personal service", svc2:"Orders confirmed by WhatsApp / email", svc3b:"Hand-picked", svc3:"Every item personally selected",
   allProducts:"All Products", inStockOnly:"In stock only", sortDefault:"Featured", sortNew:"Newest", sortPa:"Price: low → high", sortPd:"Price: high → low", details:"Product Details",
   cat_all:"All", cat_meat:"Jerky & Deli", cat_fruitnut:"Dried Fruit & Nuts", cat_snack:"Biscuits & Snacks", cat_drink:"Drinks", cat_ready:"Ready to Eat", cat_pantry:"Pantry",
   count:n=>`${n} products`, soldOut:"Sold out", onlyLeft:n=>`Only ${n} left`, nOpts:n=>`${n} options`, from:" from", noResults:"No matching products",
   spec:"Option", qty:"Quantity", stock:n=>`${n} in stock`, inCartN:n=>` (${n} in cart)`, tempSoldOut:"Sold out", maxReached:"Max stock in cart",
   addToCart:p=>`Add to cart · ${p}`, restock:"Want a restock? Contact us on WhatsApp or by email.", desc:"Description", added:"Added to cart ✓",
   freeOk:p=>`✓ Over ${p} — free delivery`, freeLeft:(l,f)=>`Add <b>${l}</b> more for free delivery (delivery fee ${f})`,
-  cartEmpty:"Your cart is empty", browse:"Start shopping", remove:"Remove", subtotal:"Subtotal", checkout:"Checkout", slotsHint:s=>`Daily delivery slots: ${s}. Choose one at checkout.`,
-  wk:i=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][i], dayLabel:d=>`${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]}, ${d.getDate()} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]}`,
-  checking:"Checking…", slotFull:"Fully booked", seatsLeft:n=>`${n} left`, slotErr:"Couldn't check availability right now — we'll confirm your delivery time with you.",
+  cartEmpty:"Your cart is empty", browse:"Start shopping", remove:"Remove", subtotal:"Subtotal", checkout:"Checkout", etaHint:e=>`Usually delivered in ${e}. We'll arrange the exact time with you.`,
+ 
+ 
   shipFee:"Delivery", freePickup:"Free (pickup)", free:"Free", grandTotal:"Total", payBtn:p=>`Pay · ${p}`, payBtn0:"Pay",
   fillInfo:"Your Details", name:"Name", phone:"Phone", phonePh:"e.g. 9123 4567", shipMethod:"Delivery method", delivery:"Home delivery", pickup:"Self pickup",
-  deliveryTime:"Delivery time", address:"Delivery address", addrPh:"Street, block, unit no., postal code",
+  address:"Delivery address", addrPh:"Street, block, unit no., postal code",
   contactVia:"Confirm my order by", yourEmail:"Your email", emailPh:"name@example.com", errEmail:"Please enter a valid email address", notes:"Notes", notesPh:"Anything else we should know",
-  payNote:m=>`Next, pay with PayNow — your order is placed once paid. Your delivery slot is held for ${m} minutes.`, backCart:"← Back to cart",
-  errName:"Please enter your name", errPhone:"Please enter your phone number", errAddr:"Please enter your delivery address", errSlot:"Please choose a delivery time",
-  holding:"Holding your slot…", slotJustFull:"That slot was just booked — please choose another", submitFail:"Something went wrong, please try again",
+  payNote:m=>`Next, pay with PayNow — your order is placed once paid. The payment page is valid for ${m} minutes.`, backCart:"← Back to cart",
+  errName:"Please enter your name", errPhone:"Please enter your phone number", errAddr:"Please enter your delivery address", 
+  holding:"Submitting your order…",  submitFail:"Something went wrong, please try again",
   payTitle:"Pay with PayNow", amountDue:"Amount due", payTo:"PayNow to", payee:"Payee", amount:"Amount", ref:"Reference", copy:"Copy", copied:"Copied",
   step1:"Scan the QR code with your banking app. On a phone: long-press the QR or tap “Save QR code”, then upload it from your photos in your banking app.",
   step2:(a,r)=>`Check the amount <b>${a}</b> — the reference <b>${r}</b> is pre-filled. If transferring manually, please include this reference.`,
   step3:"After paying, come back and tap “I've paid”.",
   demoPay:"Demo QR code. Please don't scan to pay; contact us on WhatsApp for payment details.",
-  offline:"We couldn't reach our order system, so your slot isn't held automatically. We'll confirm your delivery time when we verify payment.",
-  saveQR:"Save QR code", paid:"I've paid", deliveryAt:w=>`Delivery: ${w}`, backEdit:"← Edit order",
-  expiredSlot:"Your slot hold has expired. If you've already paid, tap “I've paid” and we'll do our best to fit you in.", expired:"This payment page has expired. If you've already paid, tap “I've paid”.",
-  holdCd:(t,isSlot)=>`${isSlot?"Your delivery slot":"Your order"} is held for <b>${t}</b> — please complete payment in time`,
-  generating:"Creating your order…", lateFull:r=>`Sorry — the hold expired and this slot is now fully booked. Please contact us on WhatsApp or by email with reference ${r} and we'll reschedule or refund you.`,
+  offline:"We couldn't reach our order system. Please pay as usual and we'll confirm your order once we verify payment.",
+  saveQR:"Save QR code", paid:"I've paid",  backEdit:"← Edit order",
+  expired:"This payment page has expired. If you've already paid, tap “I've paid”.",
+  holdCd:t=>`<b>${t}</b> left to complete payment`,
+  generating:"Creating your order…", 
   mOrder:"Order", mSpec:"Option", mSub:"Subtotal", mFee:"Delivery", mFree:"Free", mTotal:"Total",
-  mPaid:(a,r)=>`Payment: PayNow ${a} paid (ref ${r}) — please verify`, mName:"Name", mPhone:"Phone", mShip:"Method", mWhen:"Delivery time", mAddr:"Address", mEmail:"Email", mNote:"Notes",
-  doneTitle:"Order Placed", orderNo:n=>`Order #${n}`, locked:"Your delivery slot is confirmed. ", doneNote:v=>v==="email"?"We'll verify your payment and confirm by email.<br>Tap below to email us your order for reference.":"We'll verify your payment and confirm on WhatsApp.<br>Tap below to send us your order for reference.",
+  mPaid:(a,r)=>`Payment: PayNow ${a} paid (ref ${r}) — please verify`, mName:"Name", mPhone:"Phone", mShip:"Method",  mAddr:"Address", mEmail:"Email", mNote:"Notes",
+  doneTitle:"Order Placed", orderNo:n=>`Order #${n}`,  doneNote:v=>v==="email"?"We'll verify your payment and confirm by email, and arrange a delivery time.<br>Tap below to email us your order for reference.":"We'll verify your payment and confirm on WhatsApp, and arrange a delivery time.<br>Tap below to send us your order for reference.",
   trustTitle:"Trusted on Shopee", trustSub:"Same shop — real reviews from our Shopee customers", stRating:"Shop rating", stReviews:"Buyer reviews", stOrders:"Orders completed",
   visitShopee:"Visit our Shopee store", svcRate:r=>`${r} ★ on Shopee`, svcRate2:n=>`${n} buyer reviews`,
   openWa:"Send order on WhatsApp", openMail:"Email my order", alsoWa:"Or send via WhatsApp", mailSubj:n=>`New order #${n}`, mailHint:e=>`If your mail app doesn't open, copy the order and send it to <b>${e}</b>`, copyOrder:"Copy order", cont:"Continue shopping", copiedOrder:"Order copied",
@@ -772,7 +753,7 @@ function renderCart(){
   const sub=total();
   $("#dFoot").innerHTML = `${freeShipBar(sub)}<div class="sum"><span>${t("subtotal")}</span><b>${money(sub)}</b></div>
     <button class="btn" id="toCheckout">${t("checkout")}</button>
-    <p class="note">${t("slotsHint", DL.slots.map(s=>s.label).join(" / "))}</p>`;
+    <p class="note">${t("etaHint", L(DL.eta))}</p>`;
 }
 $("#dBody").addEventListener("click", e=>{
   const el=e.target;
@@ -782,51 +763,8 @@ $("#dBody").addEventListener("click", e=>{
   if(el.dataset.copy!==undefined){ copyText(el.dataset.copy).then(()=>toast(t("copied"))); }
 });
 
-/* ---------- delivery slots ---------- */
+/* ---------- helpers ---------- */
 const pad2 = n=>String(n).padStart(2,"0");
-const ymd = d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
-const parseYmd = s=>{ const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
-const whenLabel = (date, slotLabel)=> date ? `${t("dayLabel", parseYmd(date))} ${slotLabel}` : "";
-function slotDays(){
-  const now=new Date(), out=[];
-  for(let i=DL.leadDays; out.length<DL.daysAhead && i<DL.leadDays+60; i++){
-    const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
-    if(!DL.closedWeekdays.includes(d.getDay())) out.push(d);
-  }
-  return out;
-}
-let slotInfo = {counts:null, cap:DL.capacity, loading:false, err:false};
-let pick = {date:null, slot:null};
-const used = (date,slot)=> slotInfo.counts ? (slotInfo.counts[date+"|"+slot]||0) : 0;
-const isFull = (date,slot)=> slotInfo.counts && used(date,slot)>=slotInfo.cap;
-const dayFull = date=> DL.slots.every(s=>isFull(date,s.id));
-async function loadSlots(){
-  if(!CONFIG.orderApi) return;
-  slotInfo.loading=true; renderSlots();
-  try{
-    const r = await fetch(CONFIG.orderApi+"?action=slots");
-    const j = await r.json();
-    slotInfo.counts = j.counts||{}; if(j.cap) slotInfo.cap=j.cap; slotInfo.err=false;
-  }catch(e){ slotInfo.err=true; }
-  slotInfo.loading=false;
-  if(pick.date && pick.slot && isFull(pick.date,pick.slot)) pick.slot=null;
-  renderSlots();
-}
-function renderSlots(){
-  const box=$("#slotBox"); if(!box) return;
-  const days=slotDays();
-  if(!pick.date || !days.some(d=>ymd(d)===pick.date) || dayFull(pick.date)){
-    const first=days.find(d=>!dayFull(ymd(d))); pick.date = first?ymd(first):null; pick.slot=null;
-  }
-  box.innerHTML = `<div class="days">${days.map(d=>{const k=ymd(d);
-      return `<button type="button" class="day ${k===pick.date?"on":""}" data-day="${k}" ${dayFull(k)?"disabled":""}>${t("wk",d.getDay())}<b>${d.getDate()}/${d.getMonth()+1}</b></button>`}).join("")}</div>
-    <div class="slots">${DL.slots.map(s=>{
-      const full = pick.date && isFull(pick.date,s.id);
-      const left = slotInfo.counts && pick.date ? slotInfo.cap-used(pick.date,s.id) : null;
-      const sub = slotInfo.loading ? t("checking") : full ? t("slotFull") : left!==null ? t("seatsLeft",left) : "";
-      return `<button type="button" class="slot ${pick.slot===s.id?"on":""}" data-slot="${s.id}" ${full||!pick.date?"disabled":""}>${s.label}${sub?`<small class="${left!==null&&left<=2&&!full?"few":""}">${sub}</small>`:""}</button>`}).join("")}</div>
-    ${slotInfo.err?`<p class="note">${t("slotErr")}</p>`:""}`;
-}
 
 /* ---------- checkout ---------- */
 const saved = (()=>{ try{return JSON.parse(localStorage.getItem("sc_info")||"{}");}catch(e){return {};} })();
@@ -852,8 +790,8 @@ function renderCheckout(){
       <label><input type="radio" name="ship" value="送货上门" ${ship0==="送货上门"?"checked":""}>${t("delivery")}</label>
       <label><input type="radio" name="ship" value="自取" ${ship0==="自取"?"checked":""}>${t("pickup")}</label></div></div>
     <div id="dlv">
-      <div class="f"><label>${t("deliveryTime")} <i>*</i></label><div id="slotBox"></div></div>
-      <div class="f" style="margin-top:18px"><label>${t("address")} <i>*</i></label><textarea name="addr" rows="2" autocomplete="street-address" placeholder="${t("addrPh")}">${esc(saved.addr||"")}</textarea></div>
+      <p class="note" style="margin:0 0 4px">${t("etaHint", L(DL.eta))}</p>
+      <div class="f"><label>${t("address")} <i>*</i></label><textarea name="addr" rows="2" autocomplete="street-address" placeholder="${t("addrPh")}">${esc(saved.addr||"")}</textarea></div>
       <div id="fsBox" style="margin-top:14px"></div>
     </div>
     <p class="note" id="pkNote" style="margin:0">${esc(L(CONFIG.pickupNote))}</p>
@@ -869,12 +807,7 @@ function renderCheckout(){
     $("#dlv").style.display = dv?"":"none"; $("#pkNote").style.display = dv?"none":"";
     $("#emF").style.display = f.via.value==="email"?"":"none"; renderTotals(); };
   f.addEventListener("change",sync);
-  $("#slotBox").addEventListener("click",e=>{
-    const d=e.target.closest(".day"), s=e.target.closest(".slot");
-    if(d&&!d.disabled){ pick.date=d.dataset.day; if(pick.slot&&isFull(pick.date,pick.slot)) pick.slot=null; renderSlots(); }
-    if(s&&!s.disabled){ pick.slot=s.dataset.slot; renderSlots(); }
-  });
-  sync(); renderSlots(); loadSlots();
+  sync();
 }
 
 /* ---------- PayNow ---------- */
@@ -903,13 +836,11 @@ async function goPay(btn){
   const need=[["name","errName"],["phone","errPhone"]]; if(dv) need.push(["addr","errAddr"]);
   for(const [k,m] of need){ if(!String(d[k]||"").trim()){ toast(t(m)); f[k].focus(); return; } }
   if(d.via==="email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.email||"").trim())){ toast(t("errEmail")); f.email.focus(); return; }
-  if(dv && (!pick.date||!pick.slot)){ toast(t("errSlot")); $("#slotBox").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   Object.assign(saved, d);
   localStorage.setItem("sc_info", JSON.stringify({name:d.name,phone:d.phone,ship:d.ship,addr:d.addr,via:d.via,email:d.email}));
   const sub=total(), fee=shipFee(sub,d.ship), tot=+(sub+fee).toFixed(2);
-  const slot = dv ? DL.slots.find(s=>s.id===pick.slot) : null;
   const items = cart.map(i=>{const p=byId[i.id],v=p.v[i.vi];return {name:p.name,variant:v.n,qty:i.q,price:v.p}});
-  const o = { ref:payRef(), date:dv?pick.date:"", slot:dv?pick.slot:"", slotLabel:dv?slot.label:"",
+  const o = { ref:payRef(),
     name:d.name, phone:d.phone, ship:d.ship, addr:dv?d.addr:"", via:d.via, email:d.via==="email"?String(d.email).trim():"", note:d.note||"",
     itemsList:items, items:items.map(it=>`${it.name} [${it.variant}] ×${it.qty}`).join("\n"),
     subtotal:+sub.toFixed(2), fee, total:tot, lang:LANG, expires: Date.now()+CONFIG.holdMinutes*60000 };
@@ -919,13 +850,11 @@ async function goPay(btn){
       const {itemsList, ...body} = o;
       const j = await api({action:"hold", ...body});
       if(!j.ok){
-        btn.disabled=false; renderTotals();
-        if(j.reason==="full"){ toast(t("slotJustFull")); pick.slot=null; await loadSlots(); $("#slotBox").scrollIntoView({behavior:"smooth",block:"center"}); }
-        else toast(t("submitFail"));
+        btn.disabled=false; renderTotals(); toast(t("submitFail"));
         return;
       }
       if(j.expires) o.expires=j.expires;
-    }catch(e){ o.offline=true; }   // 后台连不上：照常付款，由你人工确认时段
+    }catch(e){ o.offline=true; }   // 后台连不上：照常付款，订单照样通过 WhatsApp / Email 发给你
   }
   pending = o; renderPay();
 }
@@ -937,7 +866,6 @@ function renderPay(){
   $("#dTitle").textContent = t("payTitle");
   const qr = qrcode(0,"M"); qr.addData(paynowPayload(o.total, o.ref)); qr.make();
   const src = qr.createDataURL(8,2);
-  const when = whenLabel(o.date, o.slotLabel);
   $("#dBody").innerHTML = `<div class="pay">
     <div class="amt"><small>${t("amountDue")}</small>${money(o.total)}</div>
     <div class="qrw"><div class="pnl">PAYNOW</div><img src="${src}" alt="PayNow QR">${CONFIG.paynow.demo?`<div class="demo">DEMO</div>`:""}</div>
@@ -954,11 +882,10 @@ function renderPay(){
     <a class="btn ghost" style="text-decoration:none;display:block" href="${src}" download="PayNow-${o.ref}.gif">${t("saveQR")}</a>
   </div>`;
   $("#dFoot").innerHTML = `<button class="btn" id="paidBtn">${t("paid")}</button>
-    <p class="note">${when?esc(t("deliveryAt",when))+"　":""}<a href="#" id="backEdit">${t("backEdit")}</a></p>`;
+    <p class="note"><a href="#" id="backEdit">${t("backEdit")}</a></p>`;
   const tick=()=>{ const ms=o.expires-Date.now(), el=$("#cd"); if(!el){clearInterval(cdTimer);return;}
-    if(o.lateFull){ el.className="cd exp"; el.textContent=t("lateFull",o.ref); clearInterval(cdTimer); return; }
-    if(ms<=0){ el.className="cd exp"; el.textContent = t(o.date?"expiredSlot":"expired"); clearInterval(cdTimer); return; }
-    el.className="cd"; el.innerHTML = t("holdCd", `${pad2(Math.floor(ms/60000))}:${pad2(Math.floor(ms%60000/1000))}`, !!o.date); };
+    if(ms<=0){ el.className="cd exp"; el.textContent = t("expired"); clearInterval(cdTimer); return; }
+    el.className="cd"; el.innerHTML = t("holdCd", `${pad2(Math.floor(ms/60000))}:${pad2(Math.floor(ms%60000/1000))}`); };
   tick(); cdTimer=setInterval(tick,1000);
 }
 $("#dFoot").addEventListener("click", e=>{
@@ -978,27 +905,21 @@ async function confirmPaid(btn){
     try{
       const j = await api({action:"confirm", ref:o.ref});
       if(j.ok) no=j.orderNo;
-      else if(j.reason==="full"){
-        btn.disabled=false; btn.textContent=t("paid");
-        o.lateFull=true; $("#cd").className="cd exp"; $("#cd").textContent=t("lateFull",o.ref);
-        return;
-      }
     }catch(err){}
   }
   if(!no) no = localOrderNo();
   clearInterval(cdTimer);
-  cart=[]; save(); pick.slot=null; pending=null;
+  cart=[]; save(); pending=null;
   renderDone({no, o, first:true});
 }
 let lastDone=null;
 function orderMessage(no,o){
   const lines = o.itemsList.map((it,k)=>`${k+1}. ${it.name}\n   ${t("mSpec")}: ${varName(it.variant)} × ${it.qty} = ${money(it.price*it.qty)}`);
-  const when = whenLabel(o.date, o.slotLabel);
   return [`🛒 ${CONFIG.shopName} ${t("mOrder")} #${no}`,"",...lines,"",
     `${t("mSub")}: ${money(o.subtotal)}`, `${t("mFee")}: ${o.fee?money(o.fee):t("mFree")}`, `${t("mTotal")}: ${money(o.total)}`,
     t("mPaid",money(o.total),o.ref),"",
     `${t("mName")}: ${o.name}`,`${t("mPhone")}: ${o.phone}`,`${t("mShip")}: ${shipName(o.ship)}`,
-    when?`${t("mWhen")}: ${when}`:null, o.addr?`${t("mAddr")}: ${o.addr}`:null,
+    o.addr?`${t("mAddr")}: ${o.addr}`:null,
     o.email?`${t("mEmail")}: ${o.email}`:null, o.note?`${t("mNote")}: ${o.note}`:null].filter(x=>x!==null).join("\n");
 }
 function renderDone(d){
@@ -1009,7 +930,7 @@ function renderDone(d){
   const mail = `mailto:${CONFIG.email}?subject=${encodeURIComponent(t("mailSubj",no))}&body=${encodeURIComponent(msg)}`;
   const em = o.via==="email";
   $("#dBody").innerHTML = `<div class="done"><div class="ok">✓</div>
-    <div><b>${t("orderNo",no)}</b><br><span class="note">${CONFIG.orderApi&&o.date&&!o.offline?t("locked"):""}${t("doneNote",o.via)}</span></div>
+    <div><b>${t("orderNo",no)}</b><br><span class="note">${t("doneNote",o.via)}</span></div>
     ${em ? `<a class="btn" style="text-decoration:none;display:block" href="${mail}">${t("openMail")}</a>
       <button class="btn ghost" id="copyMsg">${t("copyOrder")}</button>
       <p class="note" style="margin:0">${t("mailHint",esc(CONFIG.email))}</p>`
