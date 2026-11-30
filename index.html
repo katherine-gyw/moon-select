@@ -245,6 +245,8 @@ footer p{margin:6px 0}
 .pay .amt small{display:block;font-size:11px;letter-spacing:3px;color:var(--muted);font-weight:400;margin-bottom:2px}
 .pay .qrw{background:#fff;border:1px solid var(--line);padding:14px;margin:0 auto;width:236px}
 .pay .qrw img{width:206px;height:206px;image-rendering:pixelated}
+.pay .qrw{position:relative}
+.pay .qrw .demo{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%) rotate(-12deg);background:rgba(176,32,32,.92);color:#fff;font-weight:700;letter-spacing:4px;padding:6px 16px;font-size:15px;white-space:nowrap}
 .pay .qrw .pnl{font-size:10px;letter-spacing:3px;color:#7a1f5c;font-weight:700;margin-bottom:8px}
 .cd{font-size:12.5px;color:var(--ink2);letter-spacing:1px}
 .cd b{color:var(--accent);font-variant-numeric:tabular-nums}
@@ -438,6 +440,7 @@ const CONFIG = {
     type: "mobile",            // "mobile" = 手机号 PayNow；"uen" = 公司 UEN
     id:   "+6500000000",       // ← 你的 PayNow 手机号（带 +65）或 UEN
     name: "SAMS CHOICE",       // 收款名（只能用英文，最多 25 个字符）
+    demo: true,                // ← 演示二维码：填好真实 PayNow 后改成 false
   },
   holdMinutes:  30,            // 付款页为顾客保留名额的分钟数
   allowPickup:  true,
@@ -499,6 +502,7 @@ zh: {
   step1:"打开银行 App 扫描二维码（用手机浏览的话：长按二维码或点「保存二维码」，再在银行 App 里从相册选取）",
   step2:(a,r)=>`核对金额 <b>${a}</b>，付款备注 <b>${r}</b> 已自动填好；手动转账请务必填写这个备注`,
   step3:"付款成功后，回到这里点「我已付款」",
+  demoPay:"演示二维码，请勿扫码付款。请通过 WhatsApp 联系我们获取付款方式。",
   offline:"暂时无法连接订单系统，名额未能自动保留，我们会在核实付款时与你确认送货时间。",
   saveQR:"保存二维码", paid:"我已付款", deliveryAt:w=>`送货时间：${w}`, backEdit:"← 返回修改订单",
   expiredSlot:"名额保留已过期。如已付款请照常点「我已付款」，我们会尽量为你安排。", expired:"付款页已过期，如已付款请照常点「我已付款」。",
@@ -534,6 +538,7 @@ en: {
   step1:"Scan the QR code with your banking app. On a phone: long-press the QR or tap “Save QR code”, then upload it from your photos in your banking app.",
   step2:(a,r)=>`Check the amount <b>${a}</b> — the reference <b>${r}</b> is pre-filled. If transferring manually, please include this reference.`,
   step3:"After paying, come back and tap “I've paid”.",
+  demoPay:"Demo QR code. Please don't scan to pay; contact us on WhatsApp for payment details.",
   offline:"We couldn't reach our order system, so your slot isn't held automatically. We'll confirm your delivery time when we verify payment.",
   saveQR:"Save QR code", paid:"I've paid", deliveryAt:w=>`Delivery: ${w}`, backEdit:"← Edit order",
   expiredSlot:"Your slot hold has expired. If you've already paid, tap “I've paid” and we'll do our best to fit you in.", expired:"This payment page has expired. If you've already paid, tap “I've paid”.",
@@ -935,7 +940,7 @@ function renderPay(){
   const when = whenLabel(o.date, o.slotLabel);
   $("#dBody").innerHTML = `<div class="pay">
     <div class="amt"><small>${t("amountDue")}</small>${money(o.total)}</div>
-    <div class="qrw"><div class="pnl">PAYNOW</div><img src="${src}" alt="PayNow QR"></div>
+    <div class="qrw"><div class="pnl">PAYNOW</div><img src="${src}" alt="PayNow QR">${CONFIG.paynow.demo?`<div class="demo">DEMO</div>`:""}</div>
     <div class="cd" id="cd"></div>
     <div class="kv">
       <div><span>${t("payTo")}</span><b>${esc(CONFIG.paynow.id)}</b><button type="button" data-copy="${esc(CONFIG.paynow.id.replace(/\s/g,""))}">${t("copy")}</button></div>
@@ -944,6 +949,7 @@ function renderPay(){
       <div><span>${t("ref")}</span><b style="color:var(--accent);letter-spacing:2px">${o.ref}</b><button type="button" data-copy="${o.ref}">${t("copy")}</button></div>
     </div>
     <ol class="steps2"><li>${t("step1")}</li><li>${t("step2",money(o.total),o.ref)}</li><li>${t("step3")}</li></ol>
+    ${CONFIG.paynow.demo?`<div class="warn">${t("demoPay")}</div>`:""}
     ${o.offline?`<div class="warn">${t("offline")}</div>`:""}
     <a class="btn ghost" style="text-decoration:none;display:block" href="${src}" download="PayNow-${o.ref}.gif">${t("saveQR")}</a>
   </div>`;
