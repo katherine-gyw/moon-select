@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>山姆优选 Sam's Choice</title>
-<meta name="description" content="新加坡精选中国零食、饮品、粮油 · 网上下单，WhatsApp / Email 确认">
+<meta name="description" content="把最好、最优质的中国产品带到新加坡 · 零食、肉脯、果干坚果、饮品、粮油，网上下单，送货上门">
 <style>
 :root{
   --bg:#f7f3ec; --paper:#fffdf9; --card:#fff; --ink:#1a1714; --ink2:#3b352f; --muted:#8a8178; --line:#e6ddd0;
@@ -262,6 +262,21 @@ html[lang=en] .svc b{letter-spacing:1px}
 html[lang=en] .chip{letter-spacing:.5px}
 html[lang=en] .btn{letter-spacing:1.5px}
 @media (max-width:640px){ html[lang=en] .hero h1{font-size:32px} .lang button{padding:6px 2px} }
+/* brand story */
+.story{background:var(--dark);color:#f4ede1;position:relative;overflow:hidden}
+.story::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 50% 70% at 15% 40%,rgba(176,141,87,.18),transparent 70%)}
+.sin{position:relative;max-width:900px;margin:0 auto;padding:72px 24px 76px;text-align:center}
+.sin>small{font-size:11px;letter-spacing:5px;color:var(--gold-lt);text-transform:uppercase}
+.sin h2{font-family:var(--serif);font-size:30px;font-weight:600;margin:10px 0 18px;letter-spacing:5px;color:#f4ede1}
+.sin p{margin:0 auto 44px;max-width:640px;color:#bfb3a3;font-size:15px;line-height:2;letter-spacing:1px}
+.pts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(201,169,110,.25)}
+.pts div{padding:26px 14px 0;display:flex;flex-direction:column;gap:6px}
+.pts div+div{border-left:1px solid rgba(201,169,110,.25)}
+.pts i{font-style:normal;font-family:var(--serif);color:var(--gold);font-size:13px;letter-spacing:2px}
+.pts b{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:3px;color:#f4ede1}
+.pts span{font-size:12.5px;color:#9d9285;letter-spacing:1px;line-height:1.7}
+html[lang=en] .sin h2,html[lang=en] .pts b{letter-spacing:1px}
+html[lang=en] .sin p{letter-spacing:.3px}
 /* shopee trust */
 .trust{background:var(--paper);border-top:1px solid var(--line)}
 .tin{max-width:1240px;margin:0 auto;padding:70px 24px 76px;text-align:center}
@@ -353,6 +368,15 @@ html[lang=en] .shopee{letter-spacing:1.5px}
   .tsub{font-size:12.5px;margin-bottom:28px}
   footer{padding:40px 20px 48px}
   html[lang=en] .svc b{letter-spacing:0;font-size:12px}
+  .sin{padding:50px 22px 52px}
+  .sin h2{font-size:21px;letter-spacing:2px;line-height:1.5}
+  .sin p{font-size:13.5px;line-height:1.9;letter-spacing:.5px;margin-bottom:30px}
+  .pts{grid-template-columns:1fr}
+  .pts div{padding:18px 0;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 12px;text-align:left}
+  .pts div+div{border-left:0;border-top:1px solid rgba(201,169,110,.25)}
+  .pts b{font-size:15px;letter-spacing:1.5px}
+  .pts span{flex-basis:100%;padding-left:31px;font-size:12px}
+  .stats b{font-size:27px;white-space:nowrap} .stats b em{font-size:18px}
   html[lang=en] .hero h1{font-size:28px}
   html[lang=en] .hero p.sub{letter-spacing:.5px}
 }
@@ -412,6 +436,15 @@ html[lang=en] .shopee{letter-spacing:1.5px}
   <div class="grid" id="grid"></div>
 </main>
 
+<section class="story">
+  <div class="sin">
+    <small>Our Story</small>
+    <h2 id="storyTitle"></h2>
+    <p id="storyText"></p>
+    <div class="pts" id="storyPts"></div>
+  </div>
+</section>
+
 <section class="trust" id="trust">
   <div class="tin">
     <small>Also on Shopee</small>
@@ -461,8 +494,19 @@ const CONFIG = {
   shopNameEn: "SAM'S CHOICE",
   announce: { zh: "满 S$68 免费送货上门 · 通常 2–3 天送达",
               en: "Free delivery over S$68 · Usually delivered in 2–3 days" },
-  eyebrow:  { zh: "Curated Pantry · Singapore", en: "Curated Pantry · Singapore" },
-  tagline:  { zh: "甄选好物<br>为生活添一份讲究", en: "Thoughtfully chosen,<br>beautifully everyday." },
+  eyebrow:  { zh: "From China · To Singapore", en: "From China · To Singapore" },
+  tagline:  { zh: "甄选中国好物<br>带到你的新加坡餐桌", en: "The finest of China,<br>brought to Singapore." },
+  // 品牌理念（首页商品下方）
+  story: {
+    title: { zh: "把最好的中国味道，带到新加坡", en: "The best of China, closer to home" },
+    text:  { zh: "我们的初心很简单：把中国最好、最优质的产品带到新加坡。从各地的风味肉脯、果干坚果，到日常离不开的饮品和粮油，每一件都经过我们比较、挑选，只把真正值得的好东西带给你。",
+             en: "Our mission is simple: bring the best, highest-quality products from China to Singapore. From regional jerky and dried fruits to the drinks and pantry staples you reach for every day, every item is compared and hand-picked, so only the ones truly worth it make it to you." },
+    points: [
+      { b: { zh: "源自中国", en: "Sourced from China" },   s: { zh: "寻找各地口碑好物与经典风味", en: "Well-loved favourites and classic regional flavours" } },
+      { b: { zh: "品质优先", en: "Quality first" },        s: { zh: "只选我们自己也愿意买的", en: "Only what we'd happily buy ourselves" } },
+      { b: { zh: "新加坡送达", en: "Delivered in Singapore" }, s: { zh: "网上下单，通常 2–3 天送货上门", en: "Order online, usually at your door in 2–3 days" } },
+    ],
+  },
   subline:  { zh: "精选零食 · 肉脯卤味 · 果干坚果 · 饮品 · 粮油",
               en: "Snacks · Jerky · Dried Fruits & Nuts · Drinks · Pantry" },
   whatsapp:   "6585880248",          // ← 你的 WhatsApp 号码（含国家码 65，不要 + 和空格）
@@ -626,6 +670,9 @@ function applyStatic(){
   $("#eyebrow").textContent = L(CONFIG.eyebrow);
   $("#ann").textContent = L(CONFIG.announce);
   $("#subline").textContent = L(CONFIG.subline);
+  $("#storyTitle").textContent = L(CONFIG.story.title);
+  $("#storyText").textContent = L(CONFIG.story.text);
+  $("#storyPts").innerHTML = CONFIG.story.points.map((x,i)=>`<div><i>0${i+1}</i><b>${esc(L(x.b))}</b><span>${esc(L(x.s))}</span></div>`).join("");
   $("#fLogo").textContent = CONFIG.shopName;
   $("#fEn").textContent = CONFIG.shopNameEn;
   $("#disclaimer").textContent = L(CONFIG.disclaimer);
