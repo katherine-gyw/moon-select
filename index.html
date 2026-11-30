@@ -34,7 +34,6 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,253,249,.94);backdro
 .search svg{position:absolute;left:4px;top:50%;transform:translateY(-50%);opacity:.55}
 .cart-btn{position:relative;background:none;color:var(--ink);border:1px solid var(--ink);border-radius:2px;padding:9px 16px;display:flex;gap:8px;align-items:center;white-space:nowrap;font-size:13px;letter-spacing:1px;transition:.2s}
 .cart-btn:hover{background:var(--ink);color:var(--paper)}
-.cart-btn:hover svg{stroke:var(--paper)}
 .badge{background:var(--gold);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;letter-spacing:0}
 
 /* hero */
@@ -303,6 +302,60 @@ html[lang=en] .shopee{letter-spacing:1.5px}
   .stats b{font-size:32px} .stats b em{font-size:20px}
   .stats span{font-size:10.5px;letter-spacing:1px}
 }
+/* ---------- phone layout ---------- */
+@media (max-width:640px){
+  .ann{font-size:10px;letter-spacing:1px;padding:7px 10px}
+  .bar{flex-wrap:wrap;gap:10px 8px;padding:12px 18px 10px}
+  .logo{align-items:flex-start}
+  .logo b{font-size:20px;letter-spacing:3px;padding-left:0}
+  .logo small{padding-left:1px}
+  .lang{margin-left:auto}
+  .cart-btn{padding:6px 2px 6px 8px}
+  .search{order:3;flex-basis:100%;max-width:none;margin:0}
+  .search input{padding:8px 6px 8px 28px;font-size:14px}
+  .hero{padding:30px 20px 30px;gap:26px}
+  .eyebrow{font-size:10px;letter-spacing:2.5px;margin-bottom:14px;gap:10px}
+  .eyebrow::before{width:22px}
+  .hero h1{font-size:26px;letter-spacing:2px;margin-bottom:12px}
+  .hero p.sub{font-size:12.5px;letter-spacing:1px;margin-bottom:22px}
+  .hero .cta{padding:12px 24px;font-size:13px;letter-spacing:2px}
+  .mosaic{max-width:300px;margin:0 auto;gap:10px}
+  .mosaic img:nth-child(2){transform:translateY(-16px)}
+  .svc{padding:0}
+  .svc div{padding:14px 4px}
+  .svc div span{display:none}
+  .svc b{font-size:12.5px;letter-spacing:.5px;margin:0}
+  .sect{padding:34px 20px 4px}
+  .sect small{font-size:10px;letter-spacing:3px}
+  .sect h2{font-size:22px;letter-spacing:4px}
+  .filters{padding:16px 0 12px;gap:12px}
+  .chips{gap:20px;padding:0 20px}
+  .chip{font-size:14px;letter-spacing:1px}
+  .tools{gap:18px;font-size:12.5px}
+  .count{margin-bottom:14px;font-size:11px}
+  main{padding:4px 16px 56px}
+  .grid{gap:24px 12px}
+  .card .info{padding-top:10px;gap:4px}
+  .card .nm{font-size:12.5px;line-height:1.5;letter-spacing:0;min-height:3em}
+  .price{font-size:15px}
+  .card .opts{font-size:10.5px;letter-spacing:.5px}
+  .mhead{padding:14px 18px}
+  .mhead h3{font-size:16px;letter-spacing:3px}
+  .pdet{padding:20px 18px 24px;gap:16px}
+  .pdet h2{font-size:17px;line-height:1.5;letter-spacing:.5px}
+  .pdet .price{font-size:22px;padding-bottom:14px}
+  .thumbs img{width:50px;height:50px}
+  .ci{padding:16px 18px;gap:12px}
+  .ci img{width:64px;height:64px}
+  .mfoot{padding:14px 18px}
+  form{padding:18px 18px;gap:16px}
+  .tin h2{font-size:21px;letter-spacing:2px}
+  .tsub{font-size:12.5px;margin-bottom:28px}
+  footer{padding:40px 20px 48px}
+  html[lang=en] .svc b{letter-spacing:0;font-size:12px}
+  html[lang=en] .hero h1{font-size:28px}
+  html[lang=en] .hero p.sub{letter-spacing:.5px}
+}
 </style>
 </head>
 <body>
@@ -317,7 +370,7 @@ html[lang=en] .shopee{letter-spacing:1.5px}
     </div>
     <div class="lang" id="langSw"><button data-lang="zh">中</button><i>/</i><button data-lang="en">EN</button></div>
     <button class="cart-btn" id="openCart">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>
       <span class="lbl" data-i18n="cart"></span><span class="badge" id="cartCount">0</span>
     </button>
   </div>
