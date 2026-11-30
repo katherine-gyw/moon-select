@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>山姆优选 Sam's Choice</title>
+<meta name="description" content="新加坡精选中国零食、饮品、粮油 · 网上下单，WhatsApp / Email 确认">
+<style>
+:root{
+  --bg:#f7f3ec; --paper:#fffdf9; --card:#fff; --ink:#1a1714; --ink2:#3b352f; --muted:#8a8178; --line:#e6ddd0;
+  --dark:#14110e; --gold:#b08d57; --gold-lt:#d9bf8c; --brand:#1a1714; --soft:#f2ebdf; --accent:#8c2f1f;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;
+  --radius:4px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;letter-spacing:.2px}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+img{display:block;max-width:100%}
+a{color:inherit}
+
+/* announcement + header */
+.ann{background:var(--dark);color:var(--gold-lt);font-size:11.5px;letter-spacing:3px;text-align:center;padding:7px 12px;text-transform:uppercase}
+header{position:sticky;top:0;z-index:20;background:rgba(255,253,249,.94);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:0 auto;padding:14px 24px;display:flex;gap:24px;align-items:center}
+.logo{display:flex;flex-direction:column;align-items:center;line-height:1;white-space:nowrap;color:var(--ink)}
+.logo b{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:6px;padding-left:6px}
+.logo small{font-size:9.5px;letter-spacing:4.5px;color:var(--gold);margin-top:6px;padding-left:4px}
+.search{flex:1;position:relative;min-width:0;max-width:520px;margin-left:auto}
+.search input{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 6px 9px 30px;background:transparent;color:var(--ink);outline:none;transition:border-color .2s}
+.search input:focus{border-bottom-color:var(--ink)}
+.search svg{position:absolute;left:4px;top:50%;transform:translateY(-50%);opacity:.55}
+.cart-btn{position:relative;background:none;color:var(--ink);border:1px solid var(--ink);border-radius:2px;padding:9px 16px;display:flex;gap:8px;align-items:center;white-space:nowrap;font-size:13px;letter-spacing:1px;transition:.2s}
+.cart-btn:hover{background:var(--ink);color:var(--paper)}
+.cart-btn:hover svg{stroke:var(--paper)}
+.badge{background:var(--gold);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;letter-spacing:0}
+
+/* hero */
+.hero-wrap{background:var(--dark);color:#f4ede1;position:relative;overflow:hidden}
+.hero-wrap::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 85% 50%,rgba(176,141,87,.22),transparent 70%)}
+.hero{position:relative;max-width:1240px;margin:0 auto;padding:64px 24px 60px;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+.eyebrow{font-size:11.5px;letter-spacing:5px;color:var(--gold-lt);text-transform:uppercase;margin:0 0 18px;display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:32px;height:1px;background:var(--gold)}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:44px;line-height:1.25;margin:0 0 18px;letter-spacing:4px}
+.hero p.sub{margin:0 0 30px;color:#bfb3a3;font-size:15px;letter-spacing:2px}
+.hero .cta{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:var(--dark);border:0;padding:14px 30px;font-size:14px;letter-spacing:3px;border-radius:2px;transition:.2s}
+.hero .cta:hover{background:var(--gold-lt)}
+.mosaic{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;transform:rotate(-2deg)}
+.mosaic img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:2px;box-shadow:0 20px 40px rgba(0,0,0,.45)}
+.mosaic img:nth-child(2){transform:translateY(-26px)}
+.svc{max-width:1240px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.svc div{padding:22px 10px;text-align:center;font-size:13px;color:var(--ink2);letter-spacing:1px}
+.svc div+div{border-left:1px solid var(--line)}
+.svc b{display:block;font-family:var(--serif);font-size:15px;color:var(--ink);letter-spacing:3px;margin-bottom:3px;font-weight:600}
+
+/* section title + filters */
+.sect{max-width:1240px;margin:0 auto;padding:54px 24px 8px;text-align:center}
+.sect small{font-size:11px;letter-spacing:5px;color:var(--gold);text-transform:uppercase}
+.sect h2{font-family:var(--serif);font-size:30px;font-weight:600;margin:8px 0 0;letter-spacing:6px}
+.filters{max-width:1240px;margin:0 auto;padding:22px 24px 18px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.chips{display:flex;gap:28px;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:0 4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:0;background:none;padding:6px 0;white-space:nowrap;font-size:14.5px;color:var(--muted);letter-spacing:2px;border-bottom:1px solid transparent;transition:.2s}
+.chip span{font-size:11px;opacity:.7;letter-spacing:0}
+.chip:hover{color:var(--ink)}
+.chip.on{color:var(--ink);border-bottom-color:var(--gold)}
+.tools{display:flex;gap:22px;align-items:center;font-size:13px;color:var(--muted);letter-spacing:1px}
+.tools select{border:0;border-bottom:1px solid var(--line);padding:5px 2px;background:transparent;color:var(--ink2);outline:none}
+.tools label{display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+.tools input[type=checkbox]{accent-color:var(--ink)}
+
+/* grid */
+main{max-width:1240px;margin:0 auto;padding:6px 24px 80px}
+.count{color:var(--muted);font-size:12px;margin:0 0 18px;letter-spacing:2px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:36px 24px}
+.card{display:flex;flex-direction:column;cursor:pointer}
+.card .ph{position:relative;aspect-ratio:1;background:#fff;overflow:hidden;border:1px solid #efe8dc}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph img{transform:scale(1.045)}
+.card .ph::after{content:"查看详情";position:absolute;left:0;right:0;bottom:0;background:rgba(20,17,14,.86);color:#f4ede1;font-size:12px;letter-spacing:4px;text-align:center;padding:11px 0;transform:translateY(100%);transition:transform .3s}
+.card:hover .ph::after{transform:translateY(0)}
+.card.out .ph img{filter:grayscale(.85) opacity(.55)}
+.tag{position:absolute;top:12px;left:12px;font-size:10.5px;letter-spacing:2px;padding:4px 9px;background:var(--dark);color:var(--gold-lt);text-transform:uppercase;z-index:1}
+.tag.so{background:rgba(255,255,255,.92);color:var(--muted)}
+.tag.low{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.card .info{padding:14px 2px 0;display:flex;flex-direction:column;gap:6px;flex:1;text-align:center}
+.card .nm{font-size:13.5px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3.1em}
+.card .pr{display:flex;align-items:baseline;justify-content:center;gap:10px}
+.price{color:var(--ink);font-weight:600;font-size:16px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.price small{font-size:11px;font-weight:400;color:var(--muted);margin-left:2px}
+.card .opts{font-size:11px;color:var(--muted);letter-spacing:1px}
+.empty{text-align:center;color:var(--muted);padding:70px 0;letter-spacing:2px}
+
+/* overlay / sheets */
+.ov{position:fixed;inset:0;background:rgba(20,17,14,.55);z-index:40;display:none;backdrop-filter:blur(2px)}
+.ov.show{display:block}
+.modal{position:fixed;z-index:50;background:var(--paper);display:none;flex-direction:column;overflow:hidden}
+.modal.show{display:flex}
+.pm{left:50%;top:50%;transform:translate(-50%,-50%);width:min(1000px,94vw);max-height:90vh;border-radius:2px}
+.drawer{right:0;top:0;bottom:0;width:min(460px,100vw)}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line)}
+.mhead h3{margin:0;font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:4px}
+.x{border:0;background:none;width:34px;height:34px;font-size:24px;line-height:1;color:var(--ink2);font-weight:300}
+.x:hover{color:var(--ink)}
+.mbody{overflow-y:auto;flex:1}
+.mfoot{padding:18px 24px;border-top:1px solid var(--line);background:var(--paper)}
+
+/* product modal */
+.pwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0}
+.gal{background:#fff;padding:24px}
+.gal .main{aspect-ratio:1;overflow:hidden;background:#fff}
+.gal .main img{width:100%;height:100%;object-fit:contain}
+.thumbs{display:flex;gap:8px;margin-top:14px;overflow-x:auto;scrollbar-width:thin}
+.thumbs img{width:58px;height:58px;object-fit:cover;border:1px solid var(--line);cursor:pointer;flex:none;opacity:.6;transition:.2s}
+.thumbs img:hover{opacity:1}
+.thumbs img.on{border-color:var(--ink);opacity:1}
+.pdet{padding:30px 30px 30px;display:flex;flex-direction:column;gap:20px}
+.pdet h2{margin:0;font-family:var(--serif);font-size:21px;line-height:1.45;font-weight:600;letter-spacing:1px}
+.pdet .price{font-size:26px;font-weight:500;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.lbl2{font-size:11.5px;color:var(--muted);margin-bottom:10px;letter-spacing:3px;text-transform:uppercase}
+.vars{display:flex;flex-wrap:wrap;gap:8px}
+.var{border:1px solid var(--line);background:#fff;border-radius:2px;padding:9px 14px;text-align:left;font-size:13.5px;color:var(--ink2);transition:.15s}
+.var:hover:not(:disabled){border-color:var(--ink2)}
+.var small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.var.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}
+.var:disabled{opacity:.4;cursor:not-allowed}
+.var:disabled small{text-decoration:line-through}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);background:#fff}
+.qty button{border:0;background:none;width:38px;height:38px;font-size:17px;color:var(--ink2)}
+.qty button:disabled{opacity:.3}
+.qty span{min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
+.stock{font-size:12px;color:var(--muted);margin-left:14px;letter-spacing:1px}
+.desc{white-space:pre-wrap;font-size:13.5px;color:var(--ink2);line-height:1.8;max-height:220px;overflow:auto;border-top:1px solid var(--line);padding-top:14px}
+.btn{border:0;border-radius:2px;padding:15px 18px;font-weight:500;font-size:14px;letter-spacing:3px;background:var(--ink);color:var(--paper);width:100%;transition:.2s;text-align:center}
+.btn:hover{background:#000}
+.btn:disabled{background:#cfc7bb;color:#fff;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.btn.wa{background:#1d7a4c}
+.btn.wa:hover{background:#17663f}
+.btn.wx{background:#1d7a4c}
+
+/* cart */
+.ci{display:flex;gap:16px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.ci img{width:76px;height:76px;object-fit:cover;flex:none;border:1px solid var(--line)}
+.ci .t{flex:1;min-width:0}
+.ci .t .qty{display:inline-flex}
+.ci .t .nm{font-size:13.5px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ci .t small{color:var(--muted);font-size:12px}
+.ci .r{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.ci .qty button{width:30px;height:30px}
+.ci .qty span{min-width:30px}
+.rm{border:0;background:none;color:var(--muted);font-size:11.5px;letter-spacing:1px;padding:6px 0 0;text-decoration:underline;text-underline-offset:3px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;letter-spacing:2px;font-size:13px}
+.sum b{font-size:22px;font-weight:600;color:var(--ink);letter-spacing:.5px}
+.note{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.6}
+.note a{color:var(--ink2)}
+
+/* form */
+form{padding:20px 24px;display:flex;flex-direction:column;gap:18px}
+.f label{display:block;font-size:11.5px;letter-spacing:2px;color:var(--ink2);margin-bottom:7px}
+.f label i{color:var(--accent);font-style:normal}
+.f input,.f textarea,.f select{width:100%;border:1px solid var(--line);border-radius:2px;padding:11px 13px;background:#fff;outline:none;transition:border-color .2s}
+.f input:focus,.f textarea:focus{border-color:var(--ink)}
+.seg{display:flex;gap:10px}
+.seg label{flex:1;border:1px solid var(--line);border-radius:2px;padding:11px;text-align:center;cursor:pointer;margin:0;background:#fff;font-size:13.5px;letter-spacing:1px;color:var(--ink2)}
+.seg input{display:none}
+.seg label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}
+.osum{background:#fff;border:1px solid var(--line);padding:14px 16px;font-size:13px;color:var(--ink2)}
+.osum div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.osum div span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* done */
+.done{padding:34px 24px;text-align:center;display:flex;flex-direction:column;gap:16px}
+.done .ok{width:56px;height:56px;border:1px solid var(--gold);border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:24px}
+.done b{font-family:var(--serif);font-size:18px;letter-spacing:2px}
+.done .note b{font-family:inherit;font-size:inherit;letter-spacing:0;color:var(--ink)}
+.done pre{text-align:left;white-space:pre-wrap;background:#fff;border:1px solid var(--line);padding:14px;font-size:12.5px;max-height:260px;overflow:auto;font-family:inherit;color:var(--ink2)}
+.done .qr{width:180px;margin:0 auto}
+
+.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);background:var(--dark);color:var(--gold-lt);padding:12px 22px;font-size:13px;letter-spacing:2px;opacity:0;transition:.25s;z-index:60;pointer-events:none;border-radius:2px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+footer{background:var(--dark);color:#9d9285;font-size:12px;text-align:center;padding:48px 24px 56px;letter-spacing:1px}
+footer .flogo{font-family:var(--serif);color:#f4ede1;font-size:22px;letter-spacing:8px;margin-bottom:4px}
+footer .fen{color:var(--gold);font-size:10px;letter-spacing:5px;margin-bottom:22px}
+footer p{margin:6px 0}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;padding:44px 20px 40px;gap:34px}
+  .hero h1{font-size:32px}
+  .mosaic{max-width:420px}
+}
+@media (max-width:760px){.pwrap{grid-template-columns:minmax(0,1fr)} .pdet{padding:22px 20px}}
+@media (max-width:640px){
+  .bar{gap:12px;padding:12px 16px}
+  .logo b{font-size:20px;letter-spacing:4px}
+  .logo small{font-size:8px;letter-spacing:3px}
+  .search input{padding-left:26px}
+  .cart-btn{padding:8px 10px;border:0}
+  .cart-btn .lbl{display:none}
+  .ann{font-size:10px;letter-spacing:2px}
+  .hero{padding:36px 18px 34px}
+  .hero h1{font-size:28px;letter-spacing:3px}
+  .hero p.sub{font-size:13px;margin-bottom:22px}
+  .svc{padding:0 8px}
+  .svc div{padding:16px 4px;font-size:11px;letter-spacing:0}
+  .svc b{font-size:13px;letter-spacing:1px}
+  .sect{padding-top:38px}
+  .sect h2{font-size:24px}
+  .chips{gap:20px;justify-content:flex-start;width:100%}
+  main{padding:6px 14px 60px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}
+  .card .ph::after{display:none}
+  .tag{top:8px;left:8px;font-size:9.5px;letter-spacing:1px;padding:3px 7px}
+  .pm{left:0;right:0;bottom:0;top:auto;transform:none;width:100%;max-height:92vh}
+  .gal{padding:14px}
+}
+/* delivery */
+.fs{margin-bottom:14px}
+.fs .msg{font-size:12px;color:var(--ink2);letter-spacing:1px;margin-bottom:7px}
+.fs .msg b{color:var(--accent);font-weight:600}
+.fs .msg.ok{color:#1d7a4c}
+.track{height:3px;background:var(--line)}
+.track i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;border:1px solid var(--line);background:#fff;border-radius:2px;padding:8px 0;width:64px;text-align:center;font-size:11px;color:var(--muted);letter-spacing:1px}
+.day b{display:block;font-size:15px;color:var(--ink);font-weight:500;letter-spacing:0}
+.day.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.day:disabled{opacity:.4;cursor:not-allowed}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.slot{border:1px solid var(--line);background:#fff;border-radius:2px;padding:11px 8px;text-align:center;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.slot small{display:block;font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:1px}
+.slot small.few{color:var(--accent)}
+.slot.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.slot:disabled{opacity:.45;cursor:not-allowed;background:#f4f0e9}
+.osum .tot{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-weight:600;color:var(--ink)}
+.osum .free{color:#1d7a4c}
+/* paynow */
+.pay{padding:22px 24px;display:flex;flex-direction:column;gap:16px;text-align:center}
+.pay .amt{font-size:32px;font-weight:600;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.pay .amt small{display:block;font-size:11px;letter-spacing:3px;color:var(--muted);font-weight:400;margin-bottom:2px}
+.pay .qrw{background:#fff;border:1px solid var(--line);padding:14px;margin:0 auto;width:236px}
+.pay .qrw img{width:206px;height:206px;image-rendering:pixelated}
+.pay .qrw .pnl{font-size:10px;letter-spacing:3px;color:#7a1f5c;font-weight:700;margin-bottom:8px}
+.cd{font-size:12.5px;color:var(--ink2);letter-spacing:1px}
+.cd b{color:var(--accent);font-variant-numeric:tabular-nums}
+.cd.exp{color:var(--accent)}
+.kv{background:#fff;border:1px solid var(--line);text-align:left;font-size:13px}
+.kv div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
+.kv div+div{border-top:1px solid var(--line)}
+.kv span{color:var(--muted);font-size:12px;letter-spacing:1px;white-space:nowrap}
+.kv b{font-weight:600;font-variant-numeric:tabular-nums;margin-left:auto}
+.kv button{border:1px solid var(--line);background:none;font-size:11px;padding:3px 8px;color:var(--ink2);letter-spacing:1px}
+.steps2{text-align:left;font-size:12.5px;color:var(--ink2);line-height:1.9;margin:0;padding-left:18px}
+.warn{font-size:12px;color:var(--accent);background:#fbf1ee;border:1px solid #f0d7cf;padding:8px 12px;text-align:left}
+/* language switch */
+.lang{display:flex;align-items:center;gap:2px;font-size:12px;color:var(--muted)}
+.lang button{border:0;background:none;padding:6px 4px;color:var(--muted);letter-spacing:1px;font-size:12.5px}
+.lang button.on{color:var(--ink);font-weight:600}
+.lang i{font-style:normal;opacity:.5}
+html[lang=en] .hero h1{letter-spacing:.5px;font-size:46px;line-height:1.15}
+html[lang=en] .sect h2,html[lang=en] .mhead h3,html[lang=en] footer .flogo{letter-spacing:1.5px}
+html[lang=en] .hero p.sub{letter-spacing:1px}
+html[lang=en] .svc b{letter-spacing:1px}
+html[lang=en] .chip{letter-spacing:.5px}
+html[lang=en] .btn{letter-spacing:1.5px}
+@media (max-width:640px){ html[lang=en] .hero h1{font-size:32px} .lang button{padding:6px 2px} }
+/* shopee trust */
+.trust{background:var(--paper);border-top:1px solid var(--line)}
+.tin{max-width:1240px;margin:0 auto;padding:70px 24px 76px;text-align:center}
+.tin>small{font-size:11px;letter-spacing:5px;color:var(--gold);text-transform:uppercase}
+.tin h2{font-family:var(--serif);font-size:30px;font-weight:600;margin:8px 0 10px;letter-spacing:6px}
+.tsub{color:var(--muted);font-size:14px;letter-spacing:1px;margin:0 0 38px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);max-width:760px;margin:0 auto 46px}
+.stats div{padding:6px 10px}
+.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font-family:var(--serif);font-size:46px;font-weight:500;line-height:1.1;color:var(--ink);letter-spacing:1px}
+.stats b em{font-style:normal;color:var(--gold);font-size:30px;margin-left:4px;vertical-align:4px}
+.stats span{font-size:12px;letter-spacing:3px;color:var(--muted)}
+.revs{position:relative;overflow:hidden;margin:0 -24px 44px;text-align:left;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.track2{display:flex;gap:20px;width:max-content;padding:4px 0;animation:marq var(--dur,60s) linear infinite}
+.revs:hover .track2,.revs.paused .track2{animation-play-state:paused}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.track2{animation:none}.revs{overflow-x:auto}}
+.rev{width:340px;flex:none;background:#fff;border:1px solid var(--line);padding:24px 24px 20px;display:flex;flex-direction:column;gap:12px;position:relative}
+.rev::before{content:"“";position:absolute;top:6px;right:18px;font-family:var(--serif);font-size:64px;color:var(--soft);line-height:1}
+.rev .st{color:var(--gold);letter-spacing:3px;font-size:13px;display:flex;align-items:center;gap:12px}
+.rev .st small{color:var(--muted);letter-spacing:1px;font-size:11px}
+.rev[data-id]{cursor:pointer;transition:border-color .2s}
+.rev[data-id]:hover{border-color:var(--gold)}
+.rev .st i{font-style:normal;color:var(--line)}
+.rev p{margin:0;font-size:14px;line-height:1.8;color:var(--ink2);flex:1;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.rev .who{font-size:12px;color:var(--muted);letter-spacing:1px;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;gap:10px}
+.rev .who b{color:var(--ink);font-weight:500}
+.rev .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shopee{display:inline-flex;gap:8px;align-items:center;text-decoration:none;color:var(--ink);border:1px solid var(--ink);padding:13px 30px;font-size:13px;letter-spacing:3px;transition:.2s}
+.shopee:hover{background:var(--ink);color:var(--paper)}
+html[lang=en] .tin h2{letter-spacing:1.5px}
+html[lang=en] .shopee{letter-spacing:1.5px}
+@media (max-width:640px){ .revs{margin:0 -16px 36px} .rev{width:280px;padding:20px 20px 18px} .track2{gap:14px} }
+@media (max-width:640px){
+  .tin{padding:50px 16px 56px}
+  .tin h2{font-size:23px;letter-spacing:3px}
+  .stats b{font-size:32px} .stats b em{font-size:20px}
+  .stats span{font-size:10.5px;letter-spacing:1px}
+}
+</style>
+</head>
+<body>
+
+<div class="ann" id="ann"></div>
+<header>
+  <div class="bar">
+    <div class="logo"><b id="shopName"></b><small id="shopNameEn"></small></div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" data-i18n-ph="search" autocomplete="off">
+    </div>
+    <div class="lang" id="langSw"><button data-lang="zh">中</button><i>/</i><button data-lang="en">EN</button></div>
+    <button class="cart-btn" id="openCart">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>
+      <span class="lbl" data-i18n="cart"></span><span class="badge" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<div class="hero-wrap">
+<section class="hero">
+  <div>
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="tagline"></h1>
+    <p class="sub" id="subline"></p>
+    <button class="cta" id="shopNow"><span data-i18n="shopNow"></span> <span aria-hidden="true">→</span></button>
+  </div>
+  <div class="mosaic" id="mosaic"></div>
+</section>
+</div>
+<div class="svc">
+  <div><b data-i18n="svc1b"></b><span data-i18n="svc1"></span></div>
+  <div><b data-i18n="svc2b"></b><span data-i18n="svc2"></span></div>
+  <div><b id="svcRate"></b><span id="svcRate2"></span></div>
+</div>
+<div class="sect" id="shop"><small>The Collection</small><h2 data-i18n="allProducts"></h2></div>
+
+<div class="filters">
+  <div class="chips" id="chips"></div>
+  <div class="tools">
+    <label><input type="checkbox" id="inStock" checked> <span data-i18n="inStockOnly"></span></label>
+    <select id="sort">
+      <option value="default" data-i18n="sortDefault"></option>
+      <option value="new" data-i18n="sortNew"></option>
+      <option value="pa" data-i18n="sortPa"></option>
+      <option value="pd" data-i18n="sortPd"></option>
+    </select>
+  </div>
+</div>
+
+<main>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<section class="trust" id="trust">
+  <div class="tin">
+    <small>Also on Shopee</small>
+    <h2 data-i18n="trustTitle"></h2>
+    <p class="tsub" data-i18n="trustSub"></p>
+    <div class="stats">
+      <div><b id="stRating"></b><span data-i18n="stRating"></span></div>
+      <div><b id="stReviews"></b><span data-i18n="stReviews"></span></div>
+      <div><b id="stOrders"></b><span data-i18n="stOrders"></span></div>
+    </div>
+    <div class="revs" id="revs"></div>
+    <a class="shopee" id="shopeeLink" target="_blank" rel="noopener"><span data-i18n="visitShopee"></span> →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="flogo" id="fLogo"></div><div class="fen" id="fEn"></div>
+  <p id="footContact"></p>
+  <p id="disclaimer"></p>
+</footer>
+
+<div class="ov" id="ov"></div>
+
+<!-- product modal -->
+<div class="modal pm" id="pm" role="dialog" aria-modal="true">
+  <div class="mhead"><h3 data-i18n="details"></h3><button class="x" data-close>×</button></div>
+  <div class="mbody" id="pmBody"></div>
+</div>
+
+<!-- cart / checkout drawer -->
+<div class="modal drawer" id="drawer" role="dialog" aria-modal="true">
+  <div class="mhead"><h3 id="dTitle">购物车</h3><button class="x" data-close>×</button></div>
+  <div class="mbody" id="dBody"></div>
+  <div class="mfoot" id="dFoot"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="vendor/qrcode.js"></script>
+<script src="products.js"></script>
+<script>
+/* ======================================================
+   店铺设置 —— 改这里就行（带 zh / en 的是中英文两个版本）
+   ====================================================== */
+const CONFIG = {
+  shopName:   "山姆优选",
+  shopNameEn: "SAM'S CHOICE",
+  announce: { zh: "满 S$68 免费送货上门 · 每日 9:00 – 21:00 两个时段配送",
+              en: "Free delivery over S$68 · Two daily slots, 9am – 9pm" },
+  eyebrow:  { zh: "Curated Pantry · Singapore", en: "Curated Pantry · Singapore" },
+  tagline:  { zh: "甄选好物<br>为生活添一份讲究", en: "Thoughtfully chosen,<br>beautifully everyday." },
+  subline:  { zh: "精选零食 · 肉脯卤味 · 果干坚果 · 饮品 · 粮油",
+              en: "Snacks · Jerky · Dried Fruits & Nuts · Drinks · Pantry" },
+  whatsapp:   "6585880248",          // ← 你的 WhatsApp 号码（含国家码 65，不要 + 和空格）
+  email:      "sams.choice.sg@gmail.com",      // ← 你的收单邮箱
+  // 订单后台（Google 表格）地址，部署后填进来；留空则不限制每个时段的单数
+  orderApi:   "",
+  delivery: {
+    fee:        5.80,      // 运费
+    freeOver:   68,        // 满多少免运费
+    slots: [               // 送货时段
+      { id: "A", label: "09:00 – 15:00" },
+      { id: "B", label: "15:00 – 21:00" },
+    ],
+    capacity:   6,         // 每个时段最多几单（以订单后台的设置为准）
+    leadDays:   1,         // 最早几天后送（1 = 明天起）
+    daysAhead:  7,         // 可以预约未来几天
+    closedWeekdays: [],    // 不送货的星期，0=周日 … 6=周六，例如 [0]
+  },
+  paynow: {
+    type: "mobile",            // "mobile" = 手机号 PayNow；"uen" = 公司 UEN
+    id:   "+6500000000",       // ← 你的 PayNow 手机号（带 +65）或 UEN
+    name: "SAMS CHOICE",       // 收款名（只能用英文，最多 25 个字符）
+  },
+  holdMinutes:  30,            // 付款页为顾客保留名额的分钟数
+  allowPickup:  true,
+  pickupNote: { zh: "自取地点和时间确认订单时告知。", en: "We'll share the pickup location and time when we confirm your order." },
+  disclaimer: { zh: "本店为独立经营的代购店铺，与山姆会员商店 / Walmart 无任何关联。商品图片及信息仅供参考。",
+                en: "An independent personal-shopping store, not affiliated with Sam's Club or Walmart. Product images and details are for reference only." },
+  currency:   "S$",
+
+  // Shopee 店铺信息
+  shopee: {
+    url:     "https://shopee.sg/katherine_kkk",
+    rating:  "4.9",
+    reviews: "200+",
+    orders:  { zh: "近 1000", en: "~1,000" },
+  },
+  // 顾客好评 —— 从 Shopee 复制真实评价贴进来，每条一行；留空则不显示评价
+  // 用户名直接填原名即可，网页上会自动打码（例如 katherine → k*******e）
+  // 例：{ stars: 5, name: "买家用户名", date: "2026-11-19", id: "商品ID(可选，点卡片打开商品)", product: "风干牛肉干", text: "评价原文" },
+  reviews: [
+    { stars: 5, name: "lawriely", date: "2026-11-19", id: "26593860707", product: "Premium Prickly Ash Oil 花椒油",
+      text: "This Sichuan prickly ash oil is a fantastic addition to any kitchen, especially for lovers of authentic Chinese cuisine. The rich, aromatic peppercorn flavour adds a distinctive numbing sensation to noodles, stir fries, soups and dipping sauces. The 265ml bottle is conveniently sized, and a little goes a long way. Great for recreating delicious Sichuan dishes at home with minimal effort and fuss!" },
+    { stars: 5, name: "chengplaudrey", date: "2026-11-07", id: "40127397132", product: "Air-Dried Beef Jerky 风干牛肉干",
+      text: "Taste: The taste is not salty, seasoned in light sauce.\nQuality: Looks, dry but chewable, very lean meat.\nOccasion: Good for outdoors picnic or going out." },
+    { stars: 5, name: "liuyitingg", date: "2026-10-19", id: "53855238226", product: "Organic Yunnan Walnut Kernels 有机核桃仁",
+      text: "Delivery was super quick, received my order within just 2 days! Bought 3 packs of walnuts and love how fresh and natural they taste, with no added seasoning. Expiry date is 27 Feb 2027, so that’s great too! What made the experience even nicer was the seller’s generosity in including quite a few samples of their other snacks. Such a thoughtful gesture! Will definitely be back to try more of their products :)" },
+    { stars: 5, name: "kaykay0003", date: "2026-08-20", id: "49903425873", product: "Premium Bird's Nest Porridge 燕窝粥",
+      text: "Porridge is tasty and delightful to munch on for tea breaks. It fills me up and has a variety of favour to choose from\nTaste: yummy. Good for kids too" },
+    { stars: 5, name: "annachuapaikhoon", date: "2026-08-20", id: "47255010859", product: "Citric Acid Spicy Boneless Chicken Feet 柠檬去骨凤爪",
+      text: "中国朋友介绍的。好吃，48辣！\n辣到很爽🤣…… 然后试试在虾皮找，结果终于找打了。\n但有点不便宜。🤣" },
+    { stars: 5, name: "leebeeching", date: "2026-08-10", id: "53853822291", product: "Organic Millet 有机小米",
+      text: "Item received in good condition...\nHappy purchased...\nThanks seller..." },
+  ],
+};
+
+/* ====================================================== 
+   中英文文字
+   ====================================================== */
+const I18N = {
+zh: {
+  cart:"购物车", search:"搜索商品…", shopNow:"开始选购",
+  svc1b:()=>`满 $${CONFIG.delivery.freeOver} 包邮`, svc1:"每日两个时段送货上门", svc2b:"专人确认", svc2:"WhatsApp / Email 确认订单", svc3b:"严选好物", svc3:"每一件都亲自挑选",
+  allProducts:"全部商品", inStockOnly:"只看有货", sortDefault:"推荐排序", sortNew:"最新上架", sortPa:"价格 低→高", sortPd:"价格 高→低", details:"商品详情",
+  cat_all:"全部", cat_meat:"肉脯卤味", cat_fruitnut:"果干坚果", cat_snack:"饼干零食", cat_drink:"饮品", cat_ready:"速食即食", cat_pantry:"粮油调味",
+  count:n=>`共 ${n} 件商品`, soldOut:"售罄", onlyLeft:n=>`仅剩 ${n}`, nOpts:n=>`${n} 种规格`, from:" 起", noResults:"没有找到相关商品",
+  spec:"规格", qty:"数量", stock:n=>`库存 ${n}`, inCartN:n=>`（购物车已有 ${n}）`, tempSoldOut:"暂时售罄", maxReached:"已达库存上限",
+  addToCart:p=>`加入购物车 · ${p}`, restock:"想要补货？WhatsApp 或 Email 联系我们登记。", desc:"商品描述", added:"已加入购物车 ✓",
+  freeOk:p=>`✓ 已满 ${p}，免费送货上门`, freeLeft:(l,f)=>`再买 <b>${l}</b> 即可免运费（运费 ${f}）`,
+  cartEmpty:"购物车是空的", browse:"去逛逛", remove:"删除", subtotal:"商品合计", checkout:"去结算", slotsHint:s=>`送货时间每天 ${s}，下一步选择。`,
+  wk:i=>"周"+"日一二三四五六"[i], dayLabel:d=>`${d.getMonth()+1}月${d.getDate()}日 周${"日一二三四五六"[d.getDay()]}`,
+  checking:"查询中…", slotFull:"已约满", seatsLeft:n=>`剩 ${n} 个名额`, slotErr:"暂时无法查询名额，我们会在确认订单时与你核对送货时间。",
+  shipFee:"运费", freePickup:"自取免运费", free:"免运费", grandTotal:"应付总计", payBtn:p=>`去付款 · ${p}`, payBtn0:"去付款",
+  fillInfo:"填写订单信息", name:"姓名", phone:"手机号", phonePh:"例如 9123 4567", shipMethod:"取货方式", delivery:"送货上门", pickup:"自取",
+  deliveryTime:"送货时间", address:"收货地址", addrPh:"街道、门牌号、单位号、邮编",
+  contactVia:"订单确认方式", yourEmail:"你的邮箱", emailPh:"name@example.com", errEmail:"请填写正确的邮箱地址", notes:"备注", notesPh:"其他要求",
+  payNote:m=>`下一步用 PayNow 付款，付款后订单才算成立，送货时段为你保留 ${m} 分钟。`, backCart:"← 返回购物车",
+  errName:"请填写姓名", errPhone:"请填写手机号", errAddr:"请填写收货地址", errSlot:"请选择送货时间",
+  holding:"正在为你保留名额…", slotJustFull:"这个时段刚刚约满了，请换一个时段", submitFail:"提交失败，请稍后再试",
+  payTitle:"PayNow 付款", amountDue:"应付金额", payTo:"收款 PayNow", payee:"收款名", amount:"金额", ref:"付款备注", copy:"复制", copied:"已复制",
+  step1:"打开银行 App 扫描二维码（用手机浏览的话：长按二维码或点「保存二维码」，再在银行 App 里从相册选取）",
+  step2:(a,r)=>`核对金额 <b>${a}</b>，付款备注 <b>${r}</b> 已自动填好；手动转账请务必填写这个备注`,
+  step3:"付款成功后，回到这里点「我已付款」",
+  offline:"暂时无法连接订单系统，名额未能自动保留，我们会在核实付款时与你确认送货时间。",
+  saveQR:"保存二维码", paid:"我已付款", deliveryAt:w=>`送货时间：${w}`, backEdit:"← 返回修改订单",
+  expiredSlot:"名额保留已过期。如已付款请照常点「我已付款」，我们会尽量为你安排。", expired:"付款页已过期，如已付款请照常点「我已付款」。",
+  holdCd:(t,isSlot)=>`${isSlot?"送货名额":"订单"}为你保留 <b>${t}</b>，请在此时间内完成付款`,
+  generating:"正在生成订单…", lateFull:r=>`抱歉，保留时间已过，这个时段已被约满。请通过 WhatsApp 或 Email 联系我们，告知付款备注 ${r}，我们会为你改期或退款。`,
+  mOrder:"订单", mSpec:"规格", mSub:"商品合计", mFee:"运费", mFree:"免运费", mTotal:"应付总计",
+  mPaid:(a,r)=>`付款: PayNow 已付 ${a}（付款备注 ${r}），请核实`, mName:"姓名", mPhone:"电话", mShip:"取货方式", mWhen:"送货时间", mAddr:"地址", mEmail:"邮箱", mNote:"备注",
+  doneTitle:"订单已生成", orderNo:n=>`订单号 #${n}`, locked:"你的送货时段已锁定。", doneNote:v=>v==="email"?"我们核实付款后会通过 Email 与你确认。<br>请点下面按钮把订单邮件发给我们，方便查询。":"我们核实付款后会通过 WhatsApp 与你确认。<br>请点下面按钮把订单发给我们，方便查询。",
+  trustTitle:"深受 Shopee 顾客信赖", trustSub:"同一家店，Shopee 上的真实评价", stRating:"店铺评分", stReviews:"买家评价", stOrders:"累计成交",
+  visitShopee:"访问我们的 Shopee 店铺", svcRate:r=>`Shopee ${r} ★`, svcRate2:n=>`${n} 条买家评价`,
+  openWa:"打开 WhatsApp 发送订单", openMail:"发送订单邮件", alsoWa:"也可以用 WhatsApp 发送", mailSubj:n=>`新订单 #${n}`, mailHint:e=>`如果没有自动打开邮件 App，请复制订单内容发送到 <b>${e}</b>`, copyOrder:"复制订单内容", cont:"继续购物", copiedOrder:"已复制订单内容",
+},
+en: {
+  cart:"Cart", search:"Search products…", shopNow:"Shop now",
+  svc1b:()=>`Free delivery over $${CONFIG.delivery.freeOver}`, svc1:"Two delivery slots daily", svc2b:"Personal service", svc2:"Orders confirmed by WhatsApp / email", svc3b:"Hand-picked", svc3:"Every item personally selected",
+  allProducts:"All Products", inStockOnly:"In stock only", sortDefault:"Featured", sortNew:"Newest", sortPa:"Price: low → high", sortPd:"Price: high → low", details:"Product Details",
+  cat_all:"All", cat_meat:"Jerky & Deli", cat_fruitnut:"Dried Fruit & Nuts", cat_snack:"Biscuits & Snacks", cat_drink:"Drinks", cat_ready:"Ready to Eat", cat_pantry:"Pantry",
+  count:n=>`${n} products`, soldOut:"Sold out", onlyLeft:n=>`Only ${n} left`, nOpts:n=>`${n} options`, from:" from", noResults:"No matching products",
+  spec:"Option", qty:"Quantity", stock:n=>`${n} in stock`, inCartN:n=>` (${n} in cart)`, tempSoldOut:"Sold out", maxReached:"Max stock in cart",
+  addToCart:p=>`Add to cart · ${p}`, restock:"Want a restock? Contact us on WhatsApp or by email.", desc:"Description", added:"Added to cart ✓",
+  freeOk:p=>`✓ Over ${p} — free delivery`, freeLeft:(l,f)=>`Add <b>${l}</b> more for free delivery (delivery fee ${f})`,
+  cartEmpty:"Your cart is empty", browse:"Start shopping", remove:"Remove", subtotal:"Subtotal", checkout:"Checkout", slotsHint:s=>`Daily delivery slots: ${s}. Choose one at checkout.`,
+  wk:i=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][i], dayLabel:d=>`${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]}, ${d.getDate()} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]}`,
+  checking:"Checking…", slotFull:"Fully booked", seatsLeft:n=>`${n} left`, slotErr:"Couldn't check availability right now — we'll confirm your delivery time with you.",
+  shipFee:"Delivery", freePickup:"Free (pickup)", free:"Free", grandTotal:"Total", payBtn:p=>`Pay · ${p}`, payBtn0:"Pay",
+  fillInfo:"Your Details", name:"Name", phone:"Phone", phonePh:"e.g. 9123 4567", shipMethod:"Delivery method", delivery:"Home delivery", pickup:"Self pickup",
+  deliveryTime:"Delivery time", address:"Delivery address", addrPh:"Street, block, unit no., postal code",
+  contactVia:"Confirm my order by", yourEmail:"Your email", emailPh:"name@example.com", errEmail:"Please enter a valid email address", notes:"Notes", notesPh:"Anything else we should know",
+  payNote:m=>`Next, pay with PayNow — your order is placed once paid. Your delivery slot is held for ${m} minutes.`, backCart:"← Back to cart",
+  errName:"Please enter your name", errPhone:"Please enter your phone number", errAddr:"Please enter your delivery address", errSlot:"Please choose a delivery time",
+  holding:"Holding your slot…", slotJustFull:"That slot was just booked — please choose another", submitFail:"Something went wrong, please try again",
+  payTitle:"Pay with PayNow", amountDue:"Amount due", payTo:"PayNow to", payee:"Payee", amount:"Amount", ref:"Reference", copy:"Copy", copied:"Copied",
+  step1:"Scan the QR code with your banking app. On a phone: long-press the QR or tap “Save QR code”, then upload it from your photos in your banking app.",
+  step2:(a,r)=>`Check the amount <b>${a}</b> — the reference <b>${r}</b> is pre-filled. If transferring manually, please include this reference.`,
+  step3:"After paying, come back and tap “I've paid”.",
+  offline:"We couldn't reach our order system, so your slot isn't held automatically. We'll confirm your delivery time when we verify payment.",
+  saveQR:"Save QR code", paid:"I've paid", deliveryAt:w=>`Delivery: ${w}`, backEdit:"← Edit order",
+  expiredSlot:"Your slot hold has expired. If you've already paid, tap “I've paid” and we'll do our best to fit you in.", expired:"This payment page has expired. If you've already paid, tap “I've paid”.",
+  holdCd:(t,isSlot)=>`${isSlot?"Your delivery slot":"Your order"} is held for <b>${t}</b> — please complete payment in time`,
+  generating:"Creating your order…", lateFull:r=>`Sorry — the hold expired and this slot is now fully booked. Please contact us on WhatsApp or by email with reference ${r} and we'll reschedule or refund you.`,
+  mOrder:"Order", mSpec:"Option", mSub:"Subtotal", mFee:"Delivery", mFree:"Free", mTotal:"Total",
+  mPaid:(a,r)=>`Payment: PayNow ${a} paid (ref ${r}) — please verify`, mName:"Name", mPhone:"Phone", mShip:"Method", mWhen:"Delivery time", mAddr:"Address", mEmail:"Email", mNote:"Notes",
+  doneTitle:"Order Placed", orderNo:n=>`Order #${n}`, locked:"Your delivery slot is confirmed. ", doneNote:v=>v==="email"?"We'll verify your payment and confirm by email.<br>Tap below to email us your order for reference.":"We'll verify your payment and confirm on WhatsApp.<br>Tap below to send us your order for reference.",
+  trustTitle:"Trusted on Shopee", trustSub:"Same shop — real reviews from our Shopee customers", stRating:"Shop rating", stReviews:"Buyer reviews", stOrders:"Orders completed",
+  visitShopee:"Visit our Shopee store", svcRate:r=>`${r} ★ on Shopee`, svcRate2:n=>`${n} buyer reviews`,
+  openWa:"Send order on WhatsApp", openMail:"Email my order", alsoWa:"Or send via WhatsApp", mailSubj:n=>`New order #${n}`, mailHint:e=>`If your mail app doesn't open, copy the order and send it to <b>${e}</b>`, copyOrder:"Copy order", cont:"Continue shopping", copiedOrder:"Order copied",
+},
+};
+let LANG = localStorage.getItem("sc_lang") || ((navigator.language||"").toLowerCase().startsWith("zh") ? "zh" : "en");
+const t = (k,...a)=>{ const v = I18N[LANG][k] ?? I18N.zh[k]; return typeof v==="function" ? v(...a) : v; };
+const L = x => (x && typeof x==="object") ? (x[LANG] ?? x.zh) : x;
+
+/* ====================================================== */
+const CATS = ["all","meat","fruitnut","snack","drink","ready","pantry"];
+const P = window.PRODUCTS.map((p,i)=>({...p, idx:i,
+  min: Math.min(...p.v.map(v=>v.p)),
+  inStock: p.v.some(v=>v.s>0),
+  stockSum: p.v.reduce((a,v)=>a+v.s,0)}));
+const byId = Object.fromEntries(P.map(p=>[p.id,p]));
+const $ = s=>document.querySelector(s);
+const money = n=>CONFIG.currency+n.toFixed(2);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const varName = n => n==="标准装 Standard" ? (LANG==="zh"?"标准装":"Standard") : n;
+
+let state = {cat:"all", q:"", inStock:true, sort:"default"};   // inStock:true = 默认隐藏售罄商品
+let cart = load();
+let view = "cart";   // 购物车抽屉当前显示：cart / checkout / pay / done
+
+function load(){ try{ return JSON.parse(localStorage.getItem("sc_cart")||"[]").filter(i=>byId[i.id]&&byId[i.id].v[i.vi]); }catch(e){ return []; } }
+function save(){ localStorage.setItem("sc_cart", JSON.stringify(cart)); renderBadge(); }
+
+/* ---------- static text / language ---------- */
+function applyStatic(){
+  document.documentElement.lang = LANG==="zh" ? "zh-CN" : "en";
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>el.placeholder = t(el.dataset.i18nPh));
+  document.querySelectorAll("#langSw button").forEach(b=>b.classList.toggle("on", b.dataset.lang===LANG));
+  $("#openCart").setAttribute("aria-label", t("cart"));
+  $("#shopName").textContent = CONFIG.shopName;
+  $("#shopNameEn").textContent = CONFIG.shopNameEn;
+  $("#tagline").innerHTML = L(CONFIG.tagline);
+  $("#eyebrow").textContent = L(CONFIG.eyebrow);
+  $("#ann").textContent = L(CONFIG.announce);
+  $("#subline").textContent = L(CONFIG.subline);
+  $("#fLogo").textContent = CONFIG.shopName;
+  $("#fEn").textContent = CONFIG.shopNameEn;
+  $("#disclaimer").textContent = L(CONFIG.disclaimer);
+  $("#footContact").innerHTML = `WhatsApp: <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener" style="color:inherit">+${CONFIG.whatsapp.replace(/^(\d{2})(\d{4})(\d{4})$/,"$1 $2 $3")}</a>　·　Email: <a href="mailto:${esc(CONFIG.email)}" style="color:inherit">${esc(CONFIG.email)}</a>`;
+  document.title = `${CONFIG.shopName} ${CONFIG.shopNameEn}`;
+  const sp=CONFIG.shopee;
+  $("#svcRate").textContent = t("svcRate", sp.rating);
+  $("#svcRate2").textContent = t("svcRate2", sp.reviews);
+  $("#stRating").innerHTML = `${esc(sp.rating)}<em>★</em>`;
+  $("#stReviews").textContent = sp.reviews;
+  $("#stOrders").textContent = L(sp.orders);
+  $("#shopeeLink").href = sp.url;
+  const rv = CONFIG.reviews||[];
+  $("#revs").style.display = rv.length ? "" : "none";
+  renderReviews(rv);
+}
+function setLang(l){
+  if(l===LANG) return;
+  const f=$("#cf"); if(f && view==="checkout") Object.assign(saved, Object.fromEntries(new FormData(f)));
+  LANG=l; localStorage.setItem("sc_lang",l);
+  applyStatic(); renderChips(); renderGrid();
+  if($("#pm").classList.contains("show") && cur) renderProduct();
+  if($("#drawer").classList.contains("show")) ({cart:renderCart, checkout:renderCheckout, pay:renderPay, done:()=>renderDone(lastDone)})[view]();
+}
+$("#langSw").onclick = e=>{ const b=e.target.closest("button"); if(b) setLang(b.dataset.lang); };
+$("#shopNow").onclick = ()=>$("#shop").scrollIntoView({behavior:"smooth"});
+$("#mosaic").innerHTML = ["40127397132","53054849157","51904995537"].map(id=>byId[id]).filter(Boolean)
+  .map(p=>`<img src="${p.imgs[0]}" alt="" data-id="${p.id}" style="cursor:pointer">`).join("");
+$("#mosaic").onclick = e=>{ if(e.target.dataset.id) openProduct(e.target.dataset.id); };
+
+/* ---------- reviews ---------- */
+function maskName(n){
+  const c=[...String(n||"").trim()];
+  if(!c.length) return "***";
+  if(c.length<=2) return c[0]+"*";
+  return c[0]+"*".repeat(Math.min(c.length-2,6))+c[c.length-1];
+}
+function renderReviews(rv){
+  const box=$("#revs"); if(!rv.length){ box.innerHTML=""; return; }
+  const card=r=>{ const s=Math.max(1,Math.min(5,r.stars||5));
+    return `<div class="rev" ${r.id&&byId[r.id]?`data-id="${esc(r.id)}"`:""}><div class="st"><span>${"★".repeat(s)}<i>${"★".repeat(5-s)}</i></span>${r.date?`<small>${esc(r.date)}</small>`:""}</div>
+    <p>${esc(r.text)}</p><div class="who"><b>${esc(maskName(r.name))}</b><span>${esc(r.product||"")}</span></div></div>`; };
+  // 复制一份接在后面，实现无缝循环滚动
+  let list=rv.slice(); while(list.length<6) list=list.concat(rv);
+  const half=list.map(card).join("");
+  box.innerHTML=`<div class="track2" style="--dur:${list.length*7}s">${half}${half}</div>`;
+}
+$("#revs").addEventListener("click",e=>{ const c=e.target.closest(".rev[data-id]"); if(c) openProduct(c.dataset.id); });
+$("#revs").addEventListener("touchstart",()=>$("#revs").classList.add("paused"),{passive:true});
+$("#revs").addEventListener("touchend",()=>setTimeout(()=>$("#revs").classList.remove("paused"),1500),{passive:true});
+
+/* ---------- list ---------- */
+function renderChips(){
+  $("#chips").innerHTML = CATS.map(k=>{
+    const c = P.filter(p=>(k==="all"||p.cat===k) && (!state.inStock||p.inStock)).length;
+    return `<button class="chip ${state.cat===k?"on":""}" data-cat="${k}">${t("cat_"+k)} <span style="opacity:.6">${c}</span></button>`;
+  }).join("");
+}
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  let list = P.filter(p=>(state.cat==="all"||p.cat===state.cat)
+    && (!state.inStock||p.inStock)
+    && (!q || (p.name+" "+p.desc).toLowerCase().includes(q)));
+  const s = state.sort;
+  list.sort((a,b)=>{
+    if(s==="pa") return a.min-b.min;
+    if(s==="pd") return b.min-a.min;
+    if(s==="new") return a.idx-b.idx;
+    return (b.inStock-a.inStock) || (b.best-a.best) || a.idx-b.idx;  // 有货优先
+  });
+  return list;
+}
+function renderGrid(){
+  const list = filtered();
+  $("#count").textContent = t("count", list.length);
+  $("#grid").innerHTML = list.length ? list.map(p=>{
+    const tag = !p.inStock ? `<span class="tag so">${t("soldOut")}</span>`
+      : p.best ? `<span class="tag">Best Seller</span>`
+      : p.stockSum<=2 ? `<span class="tag low">${t("onlyLeft",p.stockSum)}</span>` : "";
+    const multi = p.v.length>1;
+    return `<article class="card ${p.inStock?"":"out"}" data-id="${p.id}">
+      <div class="ph"><img loading="lazy" src="${p.thumb}" alt="">${tag}</div>
+      <div class="info"><div class="nm">${esc(p.name)}</div>
+      ${multi?`<div class="opts">${t("nOpts",p.v.length)}</div>`:""}
+      <div class="pr"><span class="price">${multi&&LANG==="en"?`<small style="margin:0 4px 0 0">from</small>`:""}${money(p.min)}${multi&&LANG==="zh"?`<small>${t("from")}</small>`:""}</span></div></div>
+    </article>`;
+  }).join("") : `<div class="empty" style="grid-column:1/-1">${t("noResults")}</div>`;
+}
+function renderBadge(){ $("#cartCount").textContent = cart.reduce((a,i)=>a+i.q,0); }
+
+$("#chips").onclick = e=>{ const b=e.target.closest(".chip"); if(!b) return; state.cat=b.dataset.cat; renderChips(); renderGrid(); };
+$("#q").oninput = e=>{ state.q=e.target.value; renderGrid(); };
+$("#inStock").onchange = e=>{ state.inStock=e.target.checked; renderChips(); renderGrid(); };
+$("#sort").onchange = e=>{ state.sort=e.target.value; renderGrid(); };
+$("#grid").onclick = e=>{ const c=e.target.closest(".card"); if(c) openProduct(c.dataset.id); };
+
+/* ---------- overlay helpers ---------- */
+function show(id){ $("#ov").classList.add("show"); $(id).classList.add("show"); document.body.style.overflow="hidden"; }
+function hideAll(){ ["#ov","#pm","#drawer"].forEach(s=>$(s).classList.remove("show")); document.body.style.overflow=""; }
+$("#ov").onclick = hideAll;
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=hideAll);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") hideAll(); });
+function toast(msg){ const el=$("#toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),1800); }
+async function copyText(s){
+  try{ await navigator.clipboard.writeText(s); }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=s; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+}
+
+/* ---------- product modal ---------- */
+let cur = null;
+function inCart(id,vi){ const it=cart.find(i=>i.id===id&&i.vi===vi); return it?it.q:0; }
+function openProduct(id){
+  const p = byId[id];
+  const first = p.v.findIndex(v=>v.s>0);
+  cur = {p, vi: first<0?0:first, q:1, img:0};
+  renderProduct(); show("#pm");
+  $("#pmBody").scrollTop = 0;
+}
+function renderProduct(){
+  const {p,vi,q,img} = cur, v = p.v[vi];
+  const avail = Math.max(0, v.s - inCart(p.id,vi));
+  const imgs = p.imgs.slice();
+  const optImg = p.opt[v.n];
+  const mainSrc = optImg && img===-1 ? optImg : imgs[Math.max(0,img)];
+  const ic = inCart(p.id,vi);
+  $("#pmBody").innerHTML = `<div class="pwrap">
+    <div class="gal">
+      <div class="main"><img src="${mainSrc}" alt=""></div>
+      <div class="thumbs">${imgs.map((s,i)=>`<img src="${s}" data-i="${i}" class="${i===img?"on":""}" loading="lazy" alt="">`).join("")}</div>
+    </div>
+    <div class="pdet">
+      <h2>${esc(p.name)}</h2>
+      <div class="price">${money(v.p)}</div>
+      ${p.v.length>1||p.v[0].n!=="标准装 Standard" ? `<div><div class="lbl2">${t("spec")}</div><div class="vars">
+        ${p.v.map((x,i)=>`<button class="var ${i===vi?"on":""}" data-vi="${i}" ${x.s<=0?"disabled":""}>${esc(varName(x.n))}<small>${money(x.p)} · ${x.s>0?t("stock",x.s):t("soldOut")}</small></button>`).join("")}
+      </div></div>` : ""}
+      <div><div class="lbl2">${t("qty")}</div>
+        <div class="qty"><button data-q="-1" ${q<=1?"disabled":""}>−</button><span>${q}</span><button data-q="1" ${q>=avail?"disabled":""}>+</button></div>
+        <span class="stock">${v.s>0?t("stock",v.s)+(ic?t("inCartN",ic):""):t("tempSoldOut")}</span>
+      </div>
+      <button class="btn" id="addBtn" ${avail<=0?"disabled":""}>${v.s<=0?t("tempSoldOut"):avail<=0?t("maxReached"):t("addToCart",money(v.p*q))}</button>
+      ${!p.inStock?`<p class="note" style="margin:0">${t("restock")}</p>`:""}
+      <div><div class="lbl2">${t("desc")}</div><div class="desc">${esc(p.desc)}</div></div>
+    </div></div>`;
+}
+$("#pmBody").onclick = e=>{
+  const el = e.target;
+  if(el.dataset.i!==undefined){ cur.img=+el.dataset.i; renderProduct(); return; }
+  const vb = el.closest(".var"); if(vb&&!vb.disabled){ cur.vi=+vb.dataset.vi; cur.q=1; cur.img = cur.p.opt[cur.p.v[cur.vi].n] ? -1 : cur.img; renderProduct(); return; }
+  if(el.dataset.q){ cur.q=Math.max(1,cur.q+(+el.dataset.q)); renderProduct(); return; }
+  if(el.id==="addBtn"){
+    const {p,vi,q}=cur; const it=cart.find(i=>i.id===p.id&&i.vi===vi);
+    if(it) it.q+=q; else cart.push({id:p.id,vi,q});
+    save(); toast(t("added")); cur.q=1; renderProduct();
+  }
+};
+
+/* ---------- cart ---------- */
+const DL = CONFIG.delivery;
+const total = ()=>cart.reduce((a,i)=>a+byId[i.id].v[i.vi].p*i.q,0);
+const shipFee = (sub, ship)=> ship==="自取" ? 0 : (sub>=DL.freeOver ? 0 : DL.fee);
+const shipName = ship => t(ship==="自取" ? "pickup" : "delivery");
+function freeShipBar(sub){
+  const left = DL.freeOver - sub;
+  return `<div class="fs"><div class="msg ${left<=0?"ok":""}">${left<=0 ? t("freeOk",money(DL.freeOver)) : t("freeLeft",money(left),money(DL.fee))}</div>
+    <div class="track"><i style="width:${Math.min(100,sub/DL.freeOver*100)}%"></i></div></div>`;
+}
+$("#openCart").onclick = ()=>{ (pending && cart.length) ? renderPay() : renderCart(); show("#drawer"); };
+function renderCart(){
+  view="cart";
+  $("#dTitle").textContent = t("cart");
+  if(!cart.length){
+    $("#dBody").innerHTML = `<div class="empty">${t("cartEmpty")}<br><br><button class="btn ghost" style="width:auto;padding:12px 26px" data-close2>${t("browse")}</button></div>`;
+    $("#dFoot").innerHTML = ""; return;
+  }
+  $("#dBody").innerHTML = cart.map((i,k)=>{ const p=byId[i.id], v=p.v[i.vi];
+    return `<div class="ci"><img src="${p.thumb}" alt=""><div class="t">
+      <div class="nm">${esc(p.name)}</div><small>${esc(varName(v.n))} · ${money(v.p)}</small>
+      <div class="r"><div class="qty"><button data-k="${k}" data-d="-1">−</button><span>${i.q}</span><button data-k="${k}" data-d="1" ${i.q>=v.s?"disabled":""}>+</button></div>
+      <b>${money(v.p*i.q)}</b></div>
+      <button class="rm" data-rm="${k}">${t("remove")}</button></div></div>`; }).join("");
+  const sub=total();
+  $("#dFoot").innerHTML = `${freeShipBar(sub)}<div class="sum"><span>${t("subtotal")}</span><b>${money(sub)}</b></div>
+    <button class="btn" id="toCheckout">${t("checkout")}</button>
+    <p class="note">${t("slotsHint", DL.slots.map(s=>s.label).join(" / "))}</p>`;
+}
+$("#dBody").addEventListener("click", e=>{
+  const el=e.target;
+  if(el.hasAttribute("data-close2")){ hideAll(); return; }
+  if(el.dataset.d){ const i=cart[+el.dataset.k], v=byId[i.id].v[i.vi]; i.q=Math.min(v.s,i.q+(+el.dataset.d)); if(i.q<=0) cart.splice(+el.dataset.k,1); save(); renderCart(); }
+  if(el.dataset.rm){ cart.splice(+el.dataset.rm,1); save(); renderCart(); }
+  if(el.dataset.copy!==undefined){ copyText(el.dataset.copy).then(()=>toast(t("copied"))); }
+});
+
+/* ---------- delivery slots ---------- */
+const pad2 = n=>String(n).padStart(2,"0");
+const ymd = d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parseYmd = s=>{ const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const whenLabel = (date, slotLabel)=> date ? `${t("dayLabel", parseYmd(date))} ${slotLabel}` : "";
+function slotDays(){
+  const now=new Date(), out=[];
+  for(let i=DL.leadDays; out.length<DL.daysAhead && i<DL.leadDays+60; i++){
+    const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+    if(!DL.closedWeekdays.includes(d.getDay())) out.push(d);
+  }
+  return out;
+}
+let slotInfo = {counts:null, cap:DL.capacity, loading:false, err:false};
+let pick = {date:null, slot:null};
+const used = (date,slot)=> slotInfo.counts ? (slotInfo.counts[date+"|"+slot]||0) : 0;
+const isFull = (date,slot)=> slotInfo.counts && used(date,slot)>=slotInfo.cap;
+const dayFull = date=> DL.slots.every(s=>isFull(date,s.id));
+async function loadSlots(){
+  if(!CONFIG.orderApi) return;
+  slotInfo.loading=true; renderSlots();
+  try{
+    const r = await fetch(CONFIG.orderApi+"?action=slots");
+    const j = await r.json();
+    slotInfo.counts = j.counts||{}; if(j.cap) slotInfo.cap=j.cap; slotInfo.err=false;
+  }catch(e){ slotInfo.err=true; }
+  slotInfo.loading=false;
+  if(pick.date && pick.slot && isFull(pick.date,pick.slot)) pick.slot=null;
+  renderSlots();
+}
+function renderSlots(){
+  const box=$("#slotBox"); if(!box) return;
+  const days=slotDays();
+  if(!pick.date || !days.some(d=>ymd(d)===pick.date) || dayFull(pick.date)){
+    const first=days.find(d=>!dayFull(ymd(d))); pick.date = first?ymd(first):null; pick.slot=null;
+  }
+  box.innerHTML = `<div class="days">${days.map(d=>{const k=ymd(d);
+      return `<button type="button" class="day ${k===pick.date?"on":""}" data-day="${k}" ${dayFull(k)?"disabled":""}>${t("wk",d.getDay())}<b>${d.getDate()}/${d.getMonth()+1}</b></button>`}).join("")}</div>
+    <div class="slots">${DL.slots.map(s=>{
+      const full = pick.date && isFull(pick.date,s.id);
+      const left = slotInfo.counts && pick.date ? slotInfo.cap-used(pick.date,s.id) : null;
+      const sub = slotInfo.loading ? t("checking") : full ? t("slotFull") : left!==null ? t("seatsLeft",left) : "";
+      return `<button type="button" class="slot ${pick.slot===s.id?"on":""}" data-slot="${s.id}" ${full||!pick.date?"disabled":""}>${s.label}${sub?`<small class="${left!==null&&left<=2&&!full?"few":""}">${sub}</small>`:""}</button>`}).join("")}</div>
+    ${slotInfo.err?`<p class="note">${t("slotErr")}</p>`:""}`;
+}
+
+/* ---------- checkout ---------- */
+const saved = (()=>{ try{return JSON.parse(localStorage.getItem("sc_info")||"{}");}catch(e){return {};} })();
+function renderTotals(){
+  const f=$("#cf"); if(!f) return;
+  const sub=total(), fee=shipFee(sub, f.ship.value);
+  $("#osTot").innerHTML = `<div><span>${t("subtotal")}</span><span>${money(sub)}</span></div>
+    <div><span>${t("shipFee")}</span><span class="${fee?"":"free"}">${fee?money(fee):(f.ship.value==="自取"?t("freePickup"):t("free"))}</span></div>
+    <div class="tot"><span>${t("grandTotal")}</span><span>${money(sub+fee)}</span></div>`;
+  const b=$("#submitOrder"); if(b&&!b.disabled) b.textContent=t("payBtn",money(sub+fee));
+  $("#fsBox").innerHTML = f.ship.value==="自取" ? "" : freeShipBar(sub);
+}
+function renderCheckout(){
+  view="checkout";
+  $("#dTitle").textContent = t("fillInfo");
+  const ship0 = CONFIG.allowPickup && saved.ship==="自取" ? "自取" : "送货上门";
+  $("#dBody").innerHTML = `<form id="cf" novalidate>
+    <div class="osum">${cart.map(i=>{const p=byId[i.id],v=p.v[i.vi];return `<div><span>${esc(p.name.slice(0,28))} · ${esc(varName(v.n))} ×${i.q}</span><span>${money(v.p*i.q)}</span></div>`}).join("")}
+      <div id="osTot" style="display:block;padding:0"></div></div>
+    <div class="f"><label>${t("name")} <i>*</i></label><input name="name" required autocomplete="name" value="${esc(saved.name||"")}"></div>
+    <div class="f"><label>${t("phone")} <i>*</i></label><input name="phone" type="tel" required autocomplete="tel" placeholder="${t("phonePh")}" value="${esc(saved.phone||"")}"></div>
+    <div class="f" ${CONFIG.allowPickup?"":"hidden"}><label>${t("shipMethod")}</label><div class="seg">
+      <label><input type="radio" name="ship" value="送货上门" ${ship0==="送货上门"?"checked":""}>${t("delivery")}</label>
+      <label><input type="radio" name="ship" value="自取" ${ship0==="自取"?"checked":""}>${t("pickup")}</label></div></div>
+    <div id="dlv">
+      <div class="f"><label>${t("deliveryTime")} <i>*</i></label><div id="slotBox"></div></div>
+      <div class="f" style="margin-top:18px"><label>${t("address")} <i>*</i></label><textarea name="addr" rows="2" autocomplete="street-address" placeholder="${t("addrPh")}">${esc(saved.addr||"")}</textarea></div>
+      <div id="fsBox" style="margin-top:14px"></div>
+    </div>
+    <p class="note" id="pkNote" style="margin:0">${esc(L(CONFIG.pickupNote))}</p>
+    <div class="f"><label>${t("contactVia")}</label><div class="seg">
+      <label><input type="radio" name="via" value="whatsapp" ${saved.via!=="email"?"checked":""}>WhatsApp</label>
+      <label><input type="radio" name="via" value="email" ${saved.via==="email"?"checked":""}>Email</label></div></div>
+    <div class="f" id="emF"><label>${t("yourEmail")} <i>*</i></label><input name="email" type="email" autocomplete="email" placeholder="${t("emailPh")}" value="${esc(saved.email||"")}"></div>
+    <div class="f"><label>${t("notes")}</label><textarea name="note" rows="2" placeholder="${t("notesPh")}">${esc(saved.note||"")}</textarea></div>
+  </form>`;
+  $("#dFoot").innerHTML = `<button class="btn" id="submitOrder">${t("payBtn0")}</button><p class="note">${t("payNote",CONFIG.holdMinutes)} <a href="#" id="backCart">${t("backCart")}</a></p>`;
+  const f=$("#cf");
+  const sync=()=>{ const dv=f.ship.value!=="自取";
+    $("#dlv").style.display = dv?"":"none"; $("#pkNote").style.display = dv?"none":"";
+    $("#emF").style.display = f.via.value==="email"?"":"none"; renderTotals(); };
+  f.addEventListener("change",sync);
+  $("#slotBox").addEventListener("click",e=>{
+    const d=e.target.closest(".day"), s=e.target.closest(".slot");
+    if(d&&!d.disabled){ pick.date=d.dataset.day; if(pick.slot&&isFull(pick.date,pick.slot)) pick.slot=null; renderSlots(); }
+    if(s&&!s.disabled){ pick.slot=s.dataset.slot; renderSlots(); }
+  });
+  sync(); renderSlots(); loadSlots();
+}
+
+/* ---------- PayNow ---------- */
+let pending = null;   // 正在付款的订单草稿
+const api = body => fetch(CONFIG.orderApi,{method:"POST",body:JSON.stringify(body)}).then(r=>r.json());
+function localOrderNo(){
+  const d=new Date(), z=pad2;
+  return `SC${String(d.getFullYear()).slice(2)}${z(d.getMonth()+1)}${z(d.getDate())}-${Math.floor(Math.random()*9000+1000)}`;
+}
+function payRef(){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s=""; for(let i=0;i<6;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
+
+/* PayNow (SGQR) 二维码内容，金额和付款备注已填好 */
+function tlv(id,v){ v=String(v); return id+pad2(v.length)+v; }
+function crc16(s){ let c=0xFFFF; for(let i=0;i<s.length;i++){ c^=s.charCodeAt(i)<<8; for(let j=0;j<8;j++) c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF; } return c.toString(16).toUpperCase().padStart(4,"0"); }
+function paynowPayload(amount, ref){
+  const pn=CONFIG.paynow;
+  const acct = tlv("00","SG.PAYNOW")+tlv("01",pn.type==="uen"?"2":"0")+tlv("02",pn.id)+tlv("03","0");
+  const s = tlv("00","01")+tlv("01","12")+tlv("26",acct)+tlv("52","0000")+tlv("53","702")+tlv("54",amount.toFixed(2))
+    +tlv("58","SG")+tlv("59",pn.name.slice(0,25))+tlv("60","Singapore")+tlv("62",tlv("01",ref))+"6304";
+  return s+crc16(s);
+}
+
+async function goPay(btn){
+  const f=$("#cf"), d=Object.fromEntries(new FormData(f));
+  const dv = d.ship!=="自取";
+  const need=[["name","errName"],["phone","errPhone"]]; if(dv) need.push(["addr","errAddr"]);
+  for(const [k,m] of need){ if(!String(d[k]||"").trim()){ toast(t(m)); f[k].focus(); return; } }
+  if(d.via==="email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.email||"").trim())){ toast(t("errEmail")); f.email.focus(); return; }
+  if(dv && (!pick.date||!pick.slot)){ toast(t("errSlot")); $("#slotBox").scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  Object.assign(saved, d);
+  localStorage.setItem("sc_info", JSON.stringify({name:d.name,phone:d.phone,ship:d.ship,addr:d.addr,via:d.via,email:d.email}));
+  const sub=total(), fee=shipFee(sub,d.ship), tot=+(sub+fee).toFixed(2);
+  const slot = dv ? DL.slots.find(s=>s.id===pick.slot) : null;
+  const items = cart.map(i=>{const p=byId[i.id],v=p.v[i.vi];return {name:p.name,variant:v.n,qty:i.q,price:v.p}});
+  const o = { ref:payRef(), date:dv?pick.date:"", slot:dv?pick.slot:"", slotLabel:dv?slot.label:"",
+    name:d.name, phone:d.phone, ship:d.ship, addr:dv?d.addr:"", via:d.via, email:d.via==="email"?String(d.email).trim():"", note:d.note||"",
+    itemsList:items, items:items.map(it=>`${it.name} [${it.variant}] ×${it.qty}`).join("\n"),
+    subtotal:+sub.toFixed(2), fee, total:tot, lang:LANG, expires: Date.now()+CONFIG.holdMinutes*60000 };
+  if(CONFIG.orderApi){
+    btn.disabled=true; btn.textContent=t("holding");
+    try{
+      const {itemsList, ...body} = o;
+      const j = await api({action:"hold", ...body});
+      if(!j.ok){
+        btn.disabled=false; renderTotals();
+        if(j.reason==="full"){ toast(t("slotJustFull")); pick.slot=null; await loadSlots(); $("#slotBox").scrollIntoView({behavior:"smooth",block:"center"}); }
+        else toast(t("submitFail"));
+        return;
+      }
+      if(j.expires) o.expires=j.expires;
+    }catch(e){ o.offline=true; }   // 后台连不上：照常付款，由你人工确认时段
+  }
+  pending = o; renderPay();
+}
+
+let cdTimer=null;
+function renderPay(){
+  view="pay";
+  const o=pending; clearInterval(cdTimer);
+  $("#dTitle").textContent = t("payTitle");
+  const qr = qrcode(0,"M"); qr.addData(paynowPayload(o.total, o.ref)); qr.make();
+  const src = qr.createDataURL(8,2);
+  const when = whenLabel(o.date, o.slotLabel);
+  $("#dBody").innerHTML = `<div class="pay">
+    <div class="amt"><small>${t("amountDue")}</small>${money(o.total)}</div>
+    <div class="qrw"><div class="pnl">PAYNOW</div><img src="${src}" alt="PayNow QR"></div>
+    <div class="cd" id="cd"></div>
+    <div class="kv">
+      <div><span>${t("payTo")}</span><b>${esc(CONFIG.paynow.id)}</b><button type="button" data-copy="${esc(CONFIG.paynow.id.replace(/\s/g,""))}">${t("copy")}</button></div>
+      <div><span>${t("payee")}</span><b>${esc(CONFIG.paynow.name)}</b></div>
+      <div><span>${t("amount")}</span><b>${money(o.total)}</b><button type="button" data-copy="${o.total.toFixed(2)}">${t("copy")}</button></div>
+      <div><span>${t("ref")}</span><b style="color:var(--accent);letter-spacing:2px">${o.ref}</b><button type="button" data-copy="${o.ref}">${t("copy")}</button></div>
+    </div>
+    <ol class="steps2"><li>${t("step1")}</li><li>${t("step2",money(o.total),o.ref)}</li><li>${t("step3")}</li></ol>
+    ${o.offline?`<div class="warn">${t("offline")}</div>`:""}
+    <a class="btn ghost" style="text-decoration:none;display:block" href="${src}" download="PayNow-${o.ref}.gif">${t("saveQR")}</a>
+  </div>`;
+  $("#dFoot").innerHTML = `<button class="btn" id="paidBtn">${t("paid")}</button>
+    <p class="note">${when?esc(t("deliveryAt",when))+"　":""}<a href="#" id="backEdit">${t("backEdit")}</a></p>`;
+  const tick=()=>{ const ms=o.expires-Date.now(), el=$("#cd"); if(!el){clearInterval(cdTimer);return;}
+    if(o.lateFull){ el.className="cd exp"; el.textContent=t("lateFull",o.ref); clearInterval(cdTimer); return; }
+    if(ms<=0){ el.className="cd exp"; el.textContent = t(o.date?"expiredSlot":"expired"); clearInterval(cdTimer); return; }
+    el.className="cd"; el.innerHTML = t("holdCd", `${pad2(Math.floor(ms/60000))}:${pad2(Math.floor(ms%60000/1000))}`, !!o.date); };
+  tick(); cdTimer=setInterval(tick,1000);
+}
+$("#dFoot").addEventListener("click", e=>{
+  const id=e.target.id;
+  if(id==="toCheckout") renderCheckout();
+  if(id==="backCart"){ e.preventDefault(); renderCart(); }
+  if(id==="submitOrder") goPay(e.target);
+  if(id==="backEdit"){ e.preventDefault(); clearInterval(cdTimer);
+    if(CONFIG.orderApi && pending && !pending.offline) api({action:"release", ref:pending.ref}).catch(()=>{});
+    pending=null; renderCheckout(); }
+  if(id==="paidBtn") confirmPaid(e.target);
+});
+async function confirmPaid(btn){
+  const o=pending; let no=null;
+  if(CONFIG.orderApi && !o.offline){
+    btn.disabled=true; btn.textContent=t("generating");
+    try{
+      const j = await api({action:"confirm", ref:o.ref});
+      if(j.ok) no=j.orderNo;
+      else if(j.reason==="full"){
+        btn.disabled=false; btn.textContent=t("paid");
+        o.lateFull=true; $("#cd").className="cd exp"; $("#cd").textContent=t("lateFull",o.ref);
+        return;
+      }
+    }catch(err){}
+  }
+  if(!no) no = localOrderNo();
+  clearInterval(cdTimer);
+  cart=[]; save(); pick.slot=null; pending=null;
+  renderDone({no, o, first:true});
+}
+let lastDone=null;
+function orderMessage(no,o){
+  const lines = o.itemsList.map((it,k)=>`${k+1}. ${it.name}\n   ${t("mSpec")}: ${varName(it.variant)} × ${it.qty} = ${money(it.price*it.qty)}`);
+  const when = whenLabel(o.date, o.slotLabel);
+  return [`🛒 ${CONFIG.shopName} ${t("mOrder")} #${no}`,"",...lines,"",
+    `${t("mSub")}: ${money(o.subtotal)}`, `${t("mFee")}: ${o.fee?money(o.fee):t("mFree")}`, `${t("mTotal")}: ${money(o.total)}`,
+    t("mPaid",money(o.total),o.ref),"",
+    `${t("mName")}: ${o.name}`,`${t("mPhone")}: ${o.phone}`,`${t("mShip")}: ${shipName(o.ship)}`,
+    when?`${t("mWhen")}: ${when}`:null, o.addr?`${t("mAddr")}: ${o.addr}`:null,
+    o.email?`${t("mEmail")}: ${o.email}`:null, o.note?`${t("mNote")}: ${o.note}`:null].filter(x=>x!==null).join("\n");
+}
+function renderDone(d){
+  view="done"; lastDone=d;
+  const {no,o}=d, msg=orderMessage(no,o);
+  $("#dTitle").textContent = t("doneTitle");
+  const wa = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
+  const mail = `mailto:${CONFIG.email}?subject=${encodeURIComponent(t("mailSubj",no))}&body=${encodeURIComponent(msg)}`;
+  const em = o.via==="email";
+  $("#dBody").innerHTML = `<div class="done"><div class="ok">✓</div>
+    <div><b>${t("orderNo",no)}</b><br><span class="note">${CONFIG.orderApi&&o.date&&!o.offline?t("locked"):""}${t("doneNote",o.via)}</span></div>
+    ${em ? `<a class="btn" style="text-decoration:none;display:block" href="${mail}">${t("openMail")}</a>
+      <button class="btn ghost" id="copyMsg">${t("copyOrder")}</button>
+      <p class="note" style="margin:0">${t("mailHint",esc(CONFIG.email))}</p>`
+    : `<a class="btn wa" style="text-decoration:none;display:block" href="${wa}" target="_blank" rel="noopener">${t("openWa")}</a>
+      <button class="btn ghost" id="copyMsg">${t("copyOrder")}</button>`}
+    <pre>${esc(msg)}</pre></div>`;
+  $("#dFoot").innerHTML = `<button class="btn ghost" data-close3>${t("cont")}</button>`;
+  $("#dFoot").querySelector("[data-close3]").onclick=hideAll;
+  $("#copyMsg").onclick = ()=>copyText(msg).then(()=>toast(t("copiedOrder")));
+  if(d.first){ d.first=false; if(em) location.href=mail; else window.open(wa,"_blank"); }
+}
+
+applyStatic(); renderChips(); renderGrid(); renderBadge();
+</script>
+</body>
+</html>
