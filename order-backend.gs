@@ -12,9 +12,9 @@
 
 const SHEET_NAME = '订单';
 const HEADERS = ['下单时间', '订单号', '状态', '付款备注', '应付总计', '姓名', '电话', '取货方式', '地址',
-  '确认方式', '邮箱', '商品', '商品合计', '运费', '备注', '付款时间'];
+  '确认方式', 'WhatsApp', '邮箱', '商品', '商品合计', '运费', '备注', '付款时间'];
 const C = Object.fromEntries(HEADERS.map((h, i) => [h, i]));
-const TEXT_COLS = ['订单号', '付款备注', '电话'];
+const TEXT_COLS = ['订单号', '付款备注', '电话', 'WhatsApp'];
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -75,6 +75,7 @@ function hold_(o) {
   row[C['取货方式']] = s(o.ship);
   row[C['地址']] = s(o.addr);
   row[C['确认方式']] = o.via === 'email' ? 'Email' : 'WhatsApp';
+  row[C['WhatsApp']] = s(o.wa);
   row[C['邮箱']] = s(o.email);
   row[C['商品']] = s(o.items);
   row[C['商品合计']] = Number(o.subtotal) || 0;

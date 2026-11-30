@@ -479,7 +479,7 @@ zh: {
   shipFee:"运费", freePickup:"自取免运费", free:"免运费", grandTotal:"应付总计", payBtn:p=>`去付款 · ${p}`, payBtn0:"去付款",
   fillInfo:"填写订单信息", name:"姓名", phone:"手机号", phonePh:"例如 9123 4567", shipMethod:"取货方式", delivery:"送货上门", pickup:"自取",
   address:"收货地址", aPostal:"邮编", aPostalPh:"6 位数字", aBlk:"门牌号 / Blk", aBlkPh:"例如 123A", aStreet:"街道名称", aStreetPh:"例如 Tampines Street 11", aUnit:"单位号", aUnitPh:"例如 #05-12，有地住宅填 -",
-  contactVia:"订单确认方式", yourEmail:"你的邮箱", emailPh:"name@example.com", errEmail:"请填写正确的邮箱地址", notes:"备注", notesPh:"其他要求",
+  contactVia:"订单确认方式", yourWa:"你的 WhatsApp 号码", waPh:"例如 9123 4567", errWa:"请填写正确的 WhatsApp 号码", yourEmail:"你的邮箱", emailPh:"name@example.com", errEmail:"请填写正确的邮箱地址", notes:"备注", notesPh:"其他要求",
   payNote:m=>`下一步用 PayNow 付款，付款后订单才算成立。付款页 ${m} 分钟内有效。`, backCart:"← 返回购物车",
   errName:"请填写姓名", errPhone:"请填写手机号", errPostal:"请填写 6 位邮编", errBlk:"请填写门牌号", errStreet:"请填写街道名称", errUnit:"请填写单位号（有地住宅填 -）", 
   holding:"正在提交订单…",  submitFail:"提交失败，请稍后再试",
@@ -494,7 +494,7 @@ zh: {
   holdCd:t=>`付款页剩余 <b>${t}</b>，请在此时间内完成付款`,
   generating:"正在生成订单…", 
   mOrder:"订单", mSpec:"规格", mSub:"商品合计", mFee:"运费", mFree:"免运费", mTotal:"应付总计",
-  mPaid:(a,r)=>`付款: PayNow 已付 ${a}（付款备注 ${r}），请核实`, mName:"姓名", mPhone:"电话", mShip:"取货方式",  mAddr:"地址", mEmail:"邮箱", mNote:"备注",
+  mPaid:(a,r)=>`付款: PayNow 已付 ${a}（付款备注 ${r}），请核实`, mName:"姓名", mPhone:"电话", mShip:"取货方式",  mAddr:"地址", mWa:"WhatsApp", mEmail:"邮箱", mNote:"备注",
   doneTitle:"订单已生成", orderNo:n=>`订单号 #${n}`,  doneNote:v=>v==="email"?"我们核实付款后会通过 Email 与你确认，并约定送货时间。<br>请点下面按钮把订单邮件发给我们，方便查询。":"我们核实付款后会通过 WhatsApp 与你确认，并约定送货时间。<br>请点下面按钮把订单发给我们，方便查询。",
   trustTitle:"深受 Shopee 顾客信赖", trustSub:"同一家店，Shopee 上的真实评价", stRating:"店铺评分", stReviews:"买家评价", stOrders:"累计成交",
   visitShopee:"访问我们的 Shopee 店铺", svcRate:r=>`Shopee ${r} ★`, svcRate2:n=>`${n} 条买家评价`,
@@ -515,7 +515,7 @@ en: {
   shipFee:"Delivery", freePickup:"Free (pickup)", free:"Free", grandTotal:"Total", payBtn:p=>`Pay · ${p}`, payBtn0:"Pay",
   fillInfo:"Your Details", name:"Name", phone:"Phone", phonePh:"e.g. 9123 4567", shipMethod:"Delivery method", delivery:"Home delivery", pickup:"Self pickup",
   address:"Delivery address", aPostal:"Postal code", aPostalPh:"6 digits", aBlk:"Block / house no.", aBlkPh:"e.g. 123A", aStreet:"Street name", aStreetPh:"e.g. Tampines Street 11", aUnit:"Unit no.", aUnitPh:"e.g. #05-12 (landed: -)",
-  contactVia:"Confirm my order by", yourEmail:"Your email", emailPh:"name@example.com", errEmail:"Please enter a valid email address", notes:"Notes", notesPh:"Anything else we should know",
+  contactVia:"Confirm my order by", yourWa:"Your WhatsApp number", waPh:"e.g. 9123 4567", errWa:"Please enter a valid WhatsApp number", yourEmail:"Your email", emailPh:"name@example.com", errEmail:"Please enter a valid email address", notes:"Notes", notesPh:"Anything else we should know",
   payNote:m=>`Next, pay with PayNow — your order is placed once paid. The payment page is valid for ${m} minutes.`, backCart:"← Back to cart",
   errName:"Please enter your name", errPhone:"Please enter your phone number", errPostal:"Please enter a 6-digit postal code", errBlk:"Please enter your block / house no.", errStreet:"Please enter your street name", errUnit:"Please enter your unit no. (landed: -)", 
   holding:"Submitting your order…",  submitFail:"Something went wrong, please try again",
@@ -530,7 +530,7 @@ en: {
   holdCd:t=>`<b>${t}</b> left to complete payment`,
   generating:"Creating your order…", 
   mOrder:"Order", mSpec:"Option", mSub:"Subtotal", mFee:"Delivery", mFree:"Free", mTotal:"Total",
-  mPaid:(a,r)=>`Payment: PayNow ${a} paid (ref ${r}) — please verify`, mName:"Name", mPhone:"Phone", mShip:"Method",  mAddr:"Address", mEmail:"Email", mNote:"Notes",
+  mPaid:(a,r)=>`Payment: PayNow ${a} paid (ref ${r}) — please verify`, mName:"Name", mPhone:"Phone", mShip:"Method",  mAddr:"Address", mWa:"WhatsApp", mEmail:"Email", mNote:"Notes",
   doneTitle:"Order Placed", orderNo:n=>`Order #${n}`,  doneNote:v=>v==="email"?"We'll verify your payment and confirm by email, and arrange a delivery time.<br>Tap below to email us your order for reference.":"We'll verify your payment and confirm on WhatsApp, and arrange a delivery time.<br>Tap below to send us your order for reference.",
   trustTitle:"Trusted on Shopee", trustSub:"Same shop — real reviews from our Shopee customers", stRating:"Shop rating", stReviews:"Buyer reviews", stOrders:"Orders completed",
   visitShopee:"Visit our Shopee store", svcRate:r=>`${r} ★ on Shopee`, svcRate2:n=>`${n} buyer reviews`,
@@ -807,6 +807,7 @@ function renderCheckout(){
     <div class="f"><label>${t("contactVia")}</label><div class="seg">
       <label><input type="radio" name="via" value="whatsapp" ${saved.via!=="email"?"checked":""}>WhatsApp</label>
       <label><input type="radio" name="via" value="email" ${saved.via==="email"?"checked":""}>Email</label></div></div>
+    <div class="f" id="waF"><label>${t("yourWa")} <i>*</i></label><input name="wa" type="tel" autocomplete="tel" placeholder="${t("waPh")}" value="${esc(saved.wa||"")}"></div>
     <div class="f" id="emF"><label>${t("yourEmail")} <i>*</i></label><input name="email" type="email" autocomplete="email" placeholder="${t("emailPh")}" value="${esc(saved.email||"")}"></div>
     <div class="f"><label>${t("notes")}</label><textarea name="note" rows="2" placeholder="${t("notesPh")}">${esc(saved.note||"")}</textarea></div>
   </form>`;
@@ -814,7 +815,7 @@ function renderCheckout(){
   const f=$("#cf");
   const sync=()=>{ const dv=f.ship.value!=="自取";
     $("#dlv").style.display = dv?"":"none"; $("#pkNote").style.display = dv?"none":"";
-    $("#emF").style.display = f.via.value==="email"?"":"none"; renderTotals(); };
+    $("#emF").style.display = f.via.value==="email"?"":"none"; $("#waF").style.display = f.via.value==="email"?"none":""; renderTotals(); };
   f.addEventListener("change",sync);
   f.addEventListener("input",e=>e.target.classList.remove("bad"));
   sync();
@@ -848,13 +849,14 @@ async function goPay(btn){
   for(const [k,m] of need){ const v=String(d[k]||"").trim(); d[k]=v;
     if(!v || (k==="postal" && !/^\d{6}$/.test(v))){ toast(t(m)); f[k].classList.add("bad"); f[k].focus(); return; } }
   d.addr = dv ? `${d.blk} ${d.street}${d.unit && d.unit!=="-" ? " "+d.unit : ""}, Singapore ${d.postal}` : "";
-  if(d.via==="email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.email||"").trim())){ toast(t("errEmail")); f.email.focus(); return; }
+  if(d.via!=="email" && String(d.wa||"").replace(/\D/g,"").length<8){ toast(t("errWa")); f.wa.classList.add("bad"); f.wa.focus(); return; }
+  if(d.via==="email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.email||"").trim())){ toast(t("errEmail")); f.email.classList.add("bad"); f.email.focus(); return; }
   Object.assign(saved, d);
-  localStorage.setItem("sc_info", JSON.stringify({name:d.name,phone:d.phone,ship:d.ship,postal:d.postal,blk:d.blk,street:d.street,unit:d.unit,via:d.via,email:d.email}));
+  localStorage.setItem("sc_info", JSON.stringify({name:d.name,phone:d.phone,ship:d.ship,postal:d.postal,blk:d.blk,street:d.street,unit:d.unit,via:d.via,wa:d.wa,email:d.email}));
   const sub=total(), fee=shipFee(sub,d.ship), tot=+(sub+fee).toFixed(2);
   const items = cart.map(i=>{const p=byId[i.id],v=p.v[i.vi];return {name:p.name,variant:v.n,qty:i.q,price:v.p}});
   const o = { ref:payRef(),
-    name:d.name, phone:d.phone, ship:d.ship, addr:dv?d.addr:"", via:d.via, email:d.via==="email"?String(d.email).trim():"", note:d.note||"",
+    name:d.name, phone:d.phone, ship:d.ship, addr:dv?d.addr:"", via:d.via, wa:d.via!=="email"?String(d.wa).trim():"", email:d.via==="email"?String(d.email).trim():"", note:d.note||"",
     itemsList:items, items:items.map(it=>`${it.name} [${it.variant}] ×${it.qty}`).join("\n"),
     subtotal:+sub.toFixed(2), fee, total:tot, lang:LANG, expires: Date.now()+CONFIG.holdMinutes*60000 };
   if(CONFIG.orderApi){
@@ -933,7 +935,7 @@ function orderMessage(no,o){
     t("mPaid",money(o.total),o.ref),"",
     `${t("mName")}: ${o.name}`,`${t("mPhone")}: ${o.phone}`,`${t("mShip")}: ${shipName(o.ship)}`,
     o.addr?`${t("mAddr")}: ${o.addr}`:null,
-    o.email?`${t("mEmail")}: ${o.email}`:null, o.note?`${t("mNote")}: ${o.note}`:null].filter(x=>x!==null).join("\n");
+    o.wa?`${t("mWa")}: ${o.wa}`:null, o.email?`${t("mEmail")}: ${o.email}`:null, o.note?`${t("mNote")}: ${o.note}`:null].filter(x=>x!==null).join("\n");
 }
 function renderDone(d){
   view="done"; lastDone=d;
