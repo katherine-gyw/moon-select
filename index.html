@@ -164,6 +164,10 @@ form{padding:20px 24px;display:flex;flex-direction:column;gap:18px}
 .f label i{color:var(--accent);font-style:normal}
 .f input,.f textarea,.f select{width:100%;border:1px solid var(--line);border-radius:2px;padding:11px 13px;background:#fff;outline:none;transition:border-color .2s}
 .f input:focus,.f textarea:focus{border-color:var(--ink)}
+.addr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 10px}
+.addr .w{grid-column:1/-1}
+.addr small{display:block;font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:4px}
+.f input.bad{border-color:var(--accent)}
 .seg{display:flex;gap:10px}
 .seg label{flex:1;border:1px solid var(--line);border-radius:2px;padding:11px;text-align:center;cursor:pointer;margin:0;background:#fff;font-size:13.5px;letter-spacing:1px;color:var(--ink2)}
 .seg input{display:none}
@@ -474,10 +478,10 @@ zh: {
  
   shipFee:"运费", freePickup:"自取免运费", free:"免运费", grandTotal:"应付总计", payBtn:p=>`去付款 · ${p}`, payBtn0:"去付款",
   fillInfo:"填写订单信息", name:"姓名", phone:"手机号", phonePh:"例如 9123 4567", shipMethod:"取货方式", delivery:"送货上门", pickup:"自取",
-  address:"收货地址", addrPh:"街道、门牌号、单位号、邮编",
+  address:"收货地址", aPostal:"邮编", aPostalPh:"6 位数字", aBlk:"门牌号 / Blk", aBlkPh:"例如 123A", aStreet:"街道名称", aStreetPh:"例如 Tampines Street 11", aUnit:"单位号", aUnitPh:"例如 #05-12，有地住宅填 -",
   contactVia:"订单确认方式", yourEmail:"你的邮箱", emailPh:"name@example.com", errEmail:"请填写正确的邮箱地址", notes:"备注", notesPh:"其他要求",
   payNote:m=>`下一步用 PayNow 付款，付款后订单才算成立。付款页 ${m} 分钟内有效。`, backCart:"← 返回购物车",
-  errName:"请填写姓名", errPhone:"请填写手机号", errAddr:"请填写收货地址", 
+  errName:"请填写姓名", errPhone:"请填写手机号", errPostal:"请填写 6 位邮编", errBlk:"请填写门牌号", errStreet:"请填写街道名称", errUnit:"请填写单位号（有地住宅填 -）", 
   holding:"正在提交订单…",  submitFail:"提交失败，请稍后再试",
   payTitle:"PayNow 付款", amountDue:"应付金额", payTo:"收款 PayNow", payee:"收款名", amount:"金额", ref:"付款备注", copy:"复制", copied:"已复制",
   step1:"打开银行 App 扫描二维码（用手机浏览的话：长按二维码或点「保存二维码」，再在银行 App 里从相册选取）",
@@ -510,10 +514,10 @@ en: {
  
   shipFee:"Delivery", freePickup:"Free (pickup)", free:"Free", grandTotal:"Total", payBtn:p=>`Pay · ${p}`, payBtn0:"Pay",
   fillInfo:"Your Details", name:"Name", phone:"Phone", phonePh:"e.g. 9123 4567", shipMethod:"Delivery method", delivery:"Home delivery", pickup:"Self pickup",
-  address:"Delivery address", addrPh:"Street, block, unit no., postal code",
+  address:"Delivery address", aPostal:"Postal code", aPostalPh:"6 digits", aBlk:"Block / house no.", aBlkPh:"e.g. 123A", aStreet:"Street name", aStreetPh:"e.g. Tampines Street 11", aUnit:"Unit no.", aUnitPh:"e.g. #05-12 (landed: -)",
   contactVia:"Confirm my order by", yourEmail:"Your email", emailPh:"name@example.com", errEmail:"Please enter a valid email address", notes:"Notes", notesPh:"Anything else we should know",
   payNote:m=>`Next, pay with PayNow — your order is placed once paid. The payment page is valid for ${m} minutes.`, backCart:"← Back to cart",
-  errName:"Please enter your name", errPhone:"Please enter your phone number", errAddr:"Please enter your delivery address", 
+  errName:"Please enter your name", errPhone:"Please enter your phone number", errPostal:"Please enter a 6-digit postal code", errBlk:"Please enter your block / house no.", errStreet:"Please enter your street name", errUnit:"Please enter your unit no. (landed: -)", 
   holding:"Submitting your order…",  submitFail:"Something went wrong, please try again",
   payTitle:"Pay with PayNow", amountDue:"Amount due", payTo:"PayNow to", payee:"Payee", amount:"Amount", ref:"Reference", copy:"Copy", copied:"Copied",
   step1:"Scan the QR code with your banking app. On a phone: long-press the QR or tap “Save QR code”, then upload it from your photos in your banking app.",
@@ -791,7 +795,12 @@ function renderCheckout(){
       <label><input type="radio" name="ship" value="自取" ${ship0==="自取"?"checked":""}>${t("pickup")}</label></div></div>
     <div id="dlv">
       <p class="note" style="margin:0 0 4px">${t("etaHint", L(DL.eta))}</p>
-      <div class="f"><label>${t("address")} <i>*</i></label><textarea name="addr" rows="2" autocomplete="street-address" placeholder="${t("addrPh")}">${esc(saved.addr||"")}</textarea></div>
+      <div class="f"><label>${t("address")} <i>*</i></label><div class="addr">
+        <div><small>${t("aPostal")} *</small><input name="postal" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="${t("aPostalPh")}" value="${esc(saved.postal||"")}"></div>
+        <div><small>${t("aBlk")} *</small><input name="blk" autocomplete="address-line1" placeholder="${t("aBlkPh")}" value="${esc(saved.blk||"")}"></div>
+        <div class="w"><small>${t("aStreet")} *</small><input name="street" autocomplete="address-line2" placeholder="${t("aStreetPh")}" value="${esc(saved.street||"")}"></div>
+        <div class="w"><small>${t("aUnit")} *</small><input name="unit" autocomplete="address-line3" placeholder="${t("aUnitPh")}" value="${esc(saved.unit||"")}"></div>
+      </div></div>
       <div id="fsBox" style="margin-top:14px"></div>
     </div>
     <p class="note" id="pkNote" style="margin:0">${esc(L(CONFIG.pickupNote))}</p>
@@ -807,6 +816,7 @@ function renderCheckout(){
     $("#dlv").style.display = dv?"":"none"; $("#pkNote").style.display = dv?"none":"";
     $("#emF").style.display = f.via.value==="email"?"":"none"; renderTotals(); };
   f.addEventListener("change",sync);
+  f.addEventListener("input",e=>e.target.classList.remove("bad"));
   sync();
 }
 
@@ -833,11 +843,14 @@ function paynowPayload(amount, ref){
 async function goPay(btn){
   const f=$("#cf"), d=Object.fromEntries(new FormData(f));
   const dv = d.ship!=="自取";
-  const need=[["name","errName"],["phone","errPhone"]]; if(dv) need.push(["addr","errAddr"]);
-  for(const [k,m] of need){ if(!String(d[k]||"").trim()){ toast(t(m)); f[k].focus(); return; } }
+  const need=[["name","errName"],["phone","errPhone"]]; if(dv) need.push(["postal","errPostal"],["blk","errBlk"],["street","errStreet"],["unit","errUnit"]);
+  f.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"));
+  for(const [k,m] of need){ const v=String(d[k]||"").trim(); d[k]=v;
+    if(!v || (k==="postal" && !/^\d{6}$/.test(v))){ toast(t(m)); f[k].classList.add("bad"); f[k].focus(); return; } }
+  d.addr = dv ? `${d.blk} ${d.street}${d.unit && d.unit!=="-" ? " "+d.unit : ""}, Singapore ${d.postal}` : "";
   if(d.via==="email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.email||"").trim())){ toast(t("errEmail")); f.email.focus(); return; }
   Object.assign(saved, d);
-  localStorage.setItem("sc_info", JSON.stringify({name:d.name,phone:d.phone,ship:d.ship,addr:d.addr,via:d.via,email:d.email}));
+  localStorage.setItem("sc_info", JSON.stringify({name:d.name,phone:d.phone,ship:d.ship,postal:d.postal,blk:d.blk,street:d.street,unit:d.unit,via:d.via,email:d.email}));
   const sub=total(), fee=shipFee(sub,d.ship), tot=+(sub+fee).toFixed(2);
   const items = cart.map(i=>{const p=byId[i.id],v=p.v[i.vi];return {name:p.name,variant:v.n,qty:i.q,price:v.p}});
   const o = { ref:payRef(),
