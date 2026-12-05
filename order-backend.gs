@@ -126,7 +126,7 @@ function notify_(r, sheetUrl) {
     '',
     '订单表格：' + sheetUrl,
   ].filter(x => x !== null);
-  const opts = { name: "明月优选 Moon's Choice" };
+  const opts = { name: "明月优选 Moon Select" };
   if (get('确认方式') === 'Email' && get('邮箱')) opts.replyTo = get('邮箱');   // 直接回复即可联系顾客
   MailApp.sendEmail(NOTIFY_EMAIL,
     '新订单 ' + get('订单号') + ' · ' + money('应付总计') + ' · ' + get('姓名'),

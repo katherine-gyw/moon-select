@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>明月优选 Moon's Choice</title>
-<meta name="description" content="明月优选 Moon's Choice · 商品采购自中国山姆会员店，全部正品 · 把最好、最优质的中国产品带到新加坡 · 零食、肉脯、果干坚果、饮品、粮油，网上下单，送货上门">
+<title>明月优选 Moon Select</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><mask id='mmk'><rect width='64' height='64' fill='%23fff'/><circle cx='36' cy='21' r='14' fill='%23000'/></mask></defs><circle cx='32' cy='32' r='32' fill='%231f2858'/><circle cx='27' cy='27' r='16' fill='%23efc35c' mask='url(%23mmk)'/><circle cx='45' cy='23' r='1.6' fill='%23efc35c'/><circle cx='42' cy='36.5' r='2.4' fill='%23efc35c'/><path d='M10 46c5-3.2 9-3.2 14 0s9 3.2 14 0 9-3.2 14 0' fill='none' stroke='%23efc35c' stroke-width='2.6' stroke-linecap='round'/><path d='M15 52c4.5-2.6 8-2.6 12.5 0s8 2.6 12.5 0 8-2.6 10 -.6' fill='none' stroke='%23b8923f' stroke-width='2.2' stroke-linecap='round'/></svg>">
+<meta name="description" content="明月优选 Moon Select · 一湾明月照南洋，添乐千万家 · 商品采购自中国山姆会员店，全部正品 · 把最好、最优质的中国产品带到新加坡 · 零食、肉脯、果干坚果、饮品、粮油，网上下单，送货上门">
 <style>
 :root{
-  --bg:#f7f3ec; --paper:#fffdf9; --card:#fff; --ink:#1a1714; --ink2:#3b352f; --muted:#8a8178; --line:#e6ddd0;
-  --dark:#14110e; --gold:#b08d57; --gold-lt:#d9bf8c; --brand:#1a1714; --soft:#f2ebdf; --accent:#8c2f1f;
+  --bg:#f7f3ec; --paper:#fffdf9; --card:#fff; --ink:#1c2352; --ink2:#3a4068; --muted:#83849a; --line:#e6ddd0;
+  --dark:#1b2250; --gold:#c4902f; --gold-lt:#efc35c; --brand:#1f2858; --soft:#f2ebdf; --accent:#8c2f1f;
   --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","Times New Roman",serif;
   --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;
   --radius:4px;
@@ -25,9 +26,11 @@ a{color:inherit}
 .ann{background:var(--dark);color:var(--gold-lt);font-size:11.5px;letter-spacing:3px;text-align:center;padding:7px 12px;text-transform:uppercase}
 header{position:sticky;top:0;z-index:20;background:rgba(255,253,249,.94);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
 .bar{max-width:1240px;margin:0 auto;padding:14px 24px;display:flex;gap:24px;align-items:center}
-.logo{display:flex;flex-direction:column;align-items:center;line-height:1;white-space:nowrap;color:var(--ink)}
+.logo{display:flex;align-items:center;gap:11px;line-height:1;white-space:nowrap;color:var(--ink)}
+.logo .mk{width:44px;height:44px;flex:none}
+.logo .lt{display:flex;flex-direction:column;align-items:center}
 .logo b{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:6px;padding-left:6px}
-.logo small{font-size:9.5px;letter-spacing:4.5px;color:var(--gold);margin-top:6px;padding-left:4px}
+.logo small{font-size:9.5px;letter-spacing:4.2px;color:var(--ink);margin-top:6px;padding-left:4px;font-weight:500}
 .search{flex:1;position:relative;min-width:0;max-width:520px;margin-left:auto}
 .search input{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 6px 9px 30px;background:transparent;color:var(--ink);outline:none;transition:border-color .2s}
 .search input:focus{border-bottom-color:var(--ink)}
@@ -38,13 +41,13 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,253,249,.94);backdro
 
 /* hero */
 .hero-wrap{background:var(--dark);color:#f4ede1;position:relative;overflow:hidden}
-.hero-wrap::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 85% 50%,rgba(176,141,87,.22),transparent 70%)}
+.hero-wrap::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 85% 50%,rgba(239,195,92,.22),transparent 70%)}
 .hero{position:relative;max-width:1240px;margin:0 auto;padding:64px 24px 60px;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
 .eyebrow{font-size:11.5px;letter-spacing:5px;color:var(--gold-lt);text-transform:uppercase;margin:0 0 18px;display:flex;align-items:center;gap:12px}
 .eyebrow::before{content:"";width:32px;height:1px;background:var(--gold)}
 .hero h1{font-family:var(--serif);font-weight:600;font-size:44px;line-height:1.25;margin:0 0 18px;letter-spacing:4px}
-.hero p.sub{margin:0 0 30px;color:#bfb3a3;font-size:15px;letter-spacing:2px}
-.hero .src{display:inline-flex;align-items:center;gap:10px;margin:-12px 0 30px;padding:8px 14px;border:1px solid rgba(201,169,110,.45);color:var(--gold-lt);font-size:13px;letter-spacing:2px;background:rgba(176,141,87,.08)}
+.hero p.sub{margin:0 0 30px;color:#bcc1dc;font-size:15px;letter-spacing:2px}
+.hero .src{display:flex;width:fit-content;align-items:center;gap:10px;margin:-12px 0 30px;padding:8px 14px;border:1px solid rgba(239,195,92,.45);color:var(--gold-lt);font-size:13px;letter-spacing:2px;background:rgba(239,195,92,.08)}
 .hero .src i{font-style:normal;color:var(--gold);font-weight:700}
 html[lang=en] .hero .src{letter-spacing:.5px}
 .hero .cta{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:var(--dark);border:0;padding:14px 30px;font-size:14px;letter-spacing:3px;border-radius:2px;transition:.2s}
@@ -81,7 +84,7 @@ main{max-width:1240px;margin:0 auto;padding:6px 24px 80px}
 .card .ph{position:relative;aspect-ratio:1;background:#fff;overflow:hidden;border:1px solid #efe8dc}
 .card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .card:hover .ph img{transform:scale(1.045)}
-.card .ph::after{content:"查看详情";position:absolute;left:0;right:0;bottom:0;background:rgba(20,17,14,.86);color:#f4ede1;font-size:12px;letter-spacing:4px;text-align:center;padding:11px 0;transform:translateY(100%);transition:transform .3s}
+.card .ph::after{content:"查看详情";position:absolute;left:0;right:0;bottom:0;background:rgba(17,22,56,.86);color:#f4ede1;font-size:12px;letter-spacing:4px;text-align:center;padding:11px 0;transform:translateY(100%);transition:transform .3s}
 .card:hover .ph::after{transform:translateY(0)}
 .card.out .ph img{filter:grayscale(.85) opacity(.55)}
 .tag{position:absolute;top:12px;left:12px;font-size:10.5px;letter-spacing:2px;padding:4px 9px;background:var(--dark);color:var(--gold-lt);text-transform:uppercase;z-index:1}
@@ -96,7 +99,7 @@ main{max-width:1240px;margin:0 auto;padding:6px 24px 80px}
 .empty{text-align:center;color:var(--muted);padding:70px 0;letter-spacing:2px}
 
 /* overlay / sheets */
-.ov{position:fixed;inset:0;background:rgba(20,17,14,.55);z-index:40;display:none;backdrop-filter:blur(2px)}
+.ov{position:fixed;inset:0;background:rgba(17,22,56,.55);z-index:40;display:none;backdrop-filter:blur(2px)}
 .ov.show{display:block}
 .modal{position:fixed;z-index:50;background:var(--paper);display:none;flex-direction:column;overflow:hidden}
 .modal.show{display:flex}
@@ -136,7 +139,7 @@ main{max-width:1240px;margin:0 auto;padding:6px 24px 80px}
 .stock{font-size:12px;color:var(--muted);margin-left:14px;letter-spacing:1px}
 .desc{white-space:pre-wrap;font-size:13.5px;color:var(--ink2);line-height:1.8;max-height:220px;overflow:auto;border-top:1px solid var(--line);padding-top:14px}
 .btn{border:0;border-radius:2px;padding:15px 18px;font-weight:500;font-size:14px;letter-spacing:3px;background:var(--ink);color:var(--paper);width:100%;transition:.2s;text-align:center}
-.btn:hover{background:#000}
+.btn:hover{background:#121838}
 .btn:disabled{background:#cfc7bb;color:#fff;cursor:not-allowed}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
 .btn.ghost:hover{background:var(--ink);color:var(--paper)}
@@ -189,8 +192,11 @@ form{padding:20px 24px;display:flex;flex-direction:column;gap:18px}
 .toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);background:var(--dark);color:var(--gold-lt);padding:12px 22px;font-size:13px;letter-spacing:2px;opacity:0;transition:.25s;z-index:60;pointer-events:none;border-radius:2px}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-footer{background:var(--dark);color:#9d9285;font-size:12px;text-align:center;padding:48px 24px 56px;letter-spacing:1px}
+footer{background:var(--dark);color:#9ba1c4;font-size:12px;text-align:center;padding:48px 24px 56px;letter-spacing:1px}
 footer .flogo{font-family:var(--serif);color:#f4ede1;font-size:22px;letter-spacing:8px;margin-bottom:4px}
+footer .fmk{width:56px;height:56px;margin:0 auto 14px;display:block;border-radius:50%;box-shadow:0 0 0 1px rgba(239,195,92,.35)}
+footer .fslogan{font-family:var(--serif);color:#e8dcc0;font-size:14px;letter-spacing:4px;margin:-8px 0 22px}
+html[lang=en] footer .fslogan{letter-spacing:.5px;font-style:italic}
 footer .fen{color:var(--gold);font-size:10px;letter-spacing:5px;margin-bottom:22px}
 footer p{margin:6px 0}
 
@@ -267,17 +273,17 @@ html[lang=en] .btn{letter-spacing:1.5px}
 @media (max-width:640px){ html[lang=en] .hero h1{font-size:32px} .lang button{padding:6px 2px} }
 /* brand story */
 .story{background:var(--dark);color:#f4ede1;position:relative;overflow:hidden}
-.story::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 50% 70% at 15% 40%,rgba(176,141,87,.18),transparent 70%)}
+.story::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 50% 70% at 15% 40%,rgba(239,195,92,.18),transparent 70%)}
 .sin{position:relative;max-width:900px;margin:0 auto;padding:72px 24px 76px;text-align:center}
 .sin>small{font-size:11px;letter-spacing:5px;color:var(--gold-lt);text-transform:uppercase}
 .sin h2{font-family:var(--serif);font-size:30px;font-weight:600;margin:10px 0 18px;letter-spacing:5px;color:#f4ede1}
-.sin p{margin:0 auto 44px;max-width:640px;color:#bfb3a3;font-size:15px;line-height:2;letter-spacing:1px}
-.pts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(201,169,110,.25)}
+.sin p{margin:0 auto 44px;max-width:640px;color:#bcc1dc;font-size:15px;line-height:2;letter-spacing:1px}
+.pts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(239,195,92,.25)}
 .pts div{padding:26px 14px 0;display:flex;flex-direction:column;gap:6px}
-.pts div+div{border-left:1px solid rgba(201,169,110,.25)}
+.pts div+div{border-left:1px solid rgba(239,195,92,.25)}
 .pts i{font-style:normal;font-family:var(--serif);color:var(--gold);font-size:13px;letter-spacing:2px}
 .pts b{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:3px;color:#f4ede1}
-.pts span{font-size:12.5px;color:#9d9285;letter-spacing:1px;line-height:1.7}
+.pts span{font-size:12.5px;color:#9ba1c4;letter-spacing:1px;line-height:1.7}
 html[lang=en] .sin h2,html[lang=en] .pts b{letter-spacing:1px}
 html[lang=en] .sin p{letter-spacing:.3px}
 /* shopee trust */
@@ -324,7 +330,9 @@ html[lang=en] .shopee{letter-spacing:1.5px}
 @media (max-width:640px){
   .ann{font-size:10px;letter-spacing:1px;padding:7px 10px}
   .bar{flex-wrap:wrap;gap:10px 8px;padding:12px 18px 10px}
-  .logo{align-items:flex-start}
+  .logo{gap:9px}
+  .logo .mk{width:38px;height:38px}
+  .logo .lt{align-items:flex-start}
   .logo b{font-size:20px;letter-spacing:3px;padding-left:0}
   .logo small{padding-left:1px}
   .lang{margin-left:auto}
@@ -377,7 +385,7 @@ html[lang=en] .shopee{letter-spacing:1.5px}
   .sin p{font-size:13.5px;line-height:1.9;letter-spacing:.5px;margin-bottom:30px}
   .pts{grid-template-columns:1fr}
   .pts div{padding:18px 0;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 12px;text-align:left}
-  .pts div+div{border-left:0;border-top:1px solid rgba(201,169,110,.25)}
+  .pts div+div{border-left:0;border-top:1px solid rgba(239,195,92,.25)}
   .pts b{font-size:15px;letter-spacing:1.5px}
   .pts span{flex-basis:100%;padding-left:31px;font-size:12px}
   .stats b{font-size:27px;white-space:nowrap} .stats b em{font-size:18px}
@@ -387,11 +395,12 @@ html[lang=en] .shopee{letter-spacing:1.5px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><symbol id="moonMark" viewBox="0 0 64 64"><defs><mask id="mmk"><rect width="64" height="64" fill="#fff"/><circle cx="36" cy="21" r="14" fill="#000"/></mask></defs><circle cx="32" cy="32" r="32" fill="#1f2858"/><circle cx="27" cy="27" r="16" fill="#efc35c" mask="url(#mmk)"/><circle cx="45" cy="23" r="1.6" fill="#efc35c"/><circle cx="42" cy="36.5" r="2.4" fill="#efc35c"/><path d="M10 46c5-3.2 9-3.2 14 0s9 3.2 14 0 9-3.2 14 0" fill="none" stroke="#efc35c" stroke-width="2.6" stroke-linecap="round"/><path d="M15 52c4.5-2.6 8-2.6 12.5 0s8 2.6 12.5 0 8-2.6 10 -.6" fill="none" stroke="#b8923f" stroke-width="2.2" stroke-linecap="round"/></symbol></svg>
 
 <div class="ann" id="ann"></div>
 <header>
   <div class="bar">
-    <div class="logo"><b id="shopName"></b><small id="shopNameEn"></small></div>
+    <div class="logo"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><use href="#moonMark"/></svg><div class="lt"><b id="shopName"></b><small id="shopNameEn"></small></div></div>
     <div class="search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" data-i18n-ph="search" autocomplete="off">
@@ -466,7 +475,9 @@ html[lang=en] .shopee{letter-spacing:1.5px}
 </section>
 
 <footer>
+  <svg class="fmk" viewBox="0 0 64 64" aria-hidden="true"><use href="#moonMark"/></svg>
   <div class="flogo" id="fLogo"></div><div class="fen" id="fEn"></div>
+  <p class="fslogan" id="fSlogan"></p>
   <p id="footContact"></p>
   <p id="disclaimer"></p>
 </footer>
@@ -498,11 +509,12 @@ const CONFIG = {
   shopName:   "明月优选",
   // 采购来源说明（首页显眼位置）
   source: { zh: "商品采购自中国山姆会员店 · 全部正品", en: "Sourced from Sam's Club China · 100% authentic" },
-  shopNameEn: "MOON'S CHOICE",
+  shopNameEn: "MOON SELECT",
+  slogan:   { zh: "一湾明月照南洋，添乐千万家", en: "Moonlight over Nanyang, joy to every home" },
   announce: { zh: "满 S$68 免费送货上门 · 通常 2–3 天送达",
               en: "Free delivery over S$68 · Usually delivered in 2–3 days" },
   eyebrow:  { zh: "From China · To Singapore", en: "From China · To Singapore" },
-  tagline:  { zh: "甄选中国好物<br>带到你的新加坡餐桌", en: "The finest of China,<br>brought to Singapore." },
+  tagline:  { zh: "一湾明月照南洋<br>添乐千万家", en: "Moonlight over Nanyang,<br>joy to every home." },
   // 品牌理念（首页商品下方）
   story: {
     title: { zh: "把最好的中国味道，带到新加坡", en: "The best of China, closer to home" },
@@ -528,7 +540,7 @@ const CONFIG = {
   paynow: {
     type: "mobile",            // "mobile" = 手机号 PayNow；"uen" = 公司 UEN
     id:   "+6585880248",       // ← 你的 PayNow 手机号（带 +65）或 UEN
-    name: "MOONS CHOICE",       // 收款名（只能用英文，最多 25 个字符）
+    name: "MOON SELECT",       // 收款名（只能用英文，最多 25 个字符）
     demo: false,               // ← 演示二维码：填好真实 PayNow 后改成 false
   },
   holdMinutes:  30,            // 付款页有效时间（分钟）
@@ -683,6 +695,7 @@ function applyStatic(){
   $("#storyPts").innerHTML = CONFIG.story.points.map((x,i)=>`<div><i>0${i+1}</i><b>${esc(L(x.b))}</b><span>${esc(L(x.s))}</span></div>`).join("");
   $("#fLogo").textContent = CONFIG.shopName;
   $("#fEn").textContent = CONFIG.shopNameEn;
+  $("#fSlogan").textContent = L(CONFIG.slogan);
   $("#disclaimer").textContent = L(CONFIG.disclaimer);
   $("#footContact").innerHTML = `WhatsApp: <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener" style="color:inherit">+${CONFIG.whatsapp.replace(/^(\d{2})(\d{4})(\d{4})$/,"$1 $2 $3")}</a>　·　Email: <a href="mailto:${esc(CONFIG.email)}" style="color:inherit">${esc(CONFIG.email)}</a>`;
   document.title = `${CONFIG.shopName} ${CONFIG.shopNameEn}`;
