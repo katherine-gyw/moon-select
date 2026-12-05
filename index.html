@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>山姆优选 Sam's Choice</title>
-<meta name="description" content="把最好、最优质的中国产品带到新加坡 · 零食、肉脯、果干坚果、饮品、粮油，网上下单，送货上门">
+<title>明月优选 Moon's Choice</title>
+<meta name="description" content="明月优选 Moon's Choice · 商品采购自中国山姆会员店，全部正品 · 把最好、最优质的中国产品带到新加坡 · 零食、肉脯、果干坚果、饮品、粮油，网上下单，送货上门">
 <style>
 :root{
   --bg:#f7f3ec; --paper:#fffdf9; --card:#fff; --ink:#1a1714; --ink2:#3b352f; --muted:#8a8178; --line:#e6ddd0;
@@ -44,6 +44,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,253,249,.94);backdro
 .eyebrow::before{content:"";width:32px;height:1px;background:var(--gold)}
 .hero h1{font-family:var(--serif);font-weight:600;font-size:44px;line-height:1.25;margin:0 0 18px;letter-spacing:4px}
 .hero p.sub{margin:0 0 30px;color:#bfb3a3;font-size:15px;letter-spacing:2px}
+.hero .src{display:inline-flex;align-items:center;gap:10px;margin:-12px 0 30px;padding:8px 14px;border:1px solid rgba(201,169,110,.45);color:var(--gold-lt);font-size:13px;letter-spacing:2px;background:rgba(176,141,87,.08)}
+.hero .src i{font-style:normal;color:var(--gold);font-weight:700}
+html[lang=en] .hero .src{letter-spacing:.5px}
 .hero .cta{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:var(--dark);border:0;padding:14px 30px;font-size:14px;letter-spacing:3px;border-radius:2px;transition:.2s}
 .hero .cta:hover{background:var(--gold-lt)}
 .mosaic{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;transform:rotate(-2deg)}
@@ -334,6 +337,7 @@ html[lang=en] .shopee{letter-spacing:1.5px}
   .hero h1{font-size:26px;letter-spacing:2px;margin-bottom:12px}
   .hero p.sub{font-size:12.5px;letter-spacing:1px;margin-bottom:22px}
   .hero .cta{padding:12px 24px;font-size:13px;letter-spacing:2px}
+  .hero .src{font-size:11.5px;letter-spacing:1px;margin:-8px 0 22px;padding:7px 11px}
   .mosaic{max-width:300px;margin:0 auto;gap:10px}
   .mosaic img:nth-child(2){transform:translateY(-16px)}
   .svc{padding:0}
@@ -406,6 +410,7 @@ html[lang=en] .shopee{letter-spacing:1.5px}
     <p class="eyebrow" id="eyebrow"></p>
     <h1 id="tagline"></h1>
     <p class="sub" id="subline"></p>
+    <p class="src" id="srcBadge"></p>
     <button class="cta" id="shopNow"><span data-i18n="shopNow"></span> <span aria-hidden="true">→</span></button>
   </div>
   <div class="mosaic" id="mosaic"></div>
@@ -490,8 +495,10 @@ html[lang=en] .shopee{letter-spacing:1.5px}
    店铺设置 —— 改这里就行（带 zh / en 的是中英文两个版本）
    ====================================================== */
 const CONFIG = {
-  shopName:   "山姆优选",
-  shopNameEn: "SAM'S CHOICE",
+  shopName:   "明月优选",
+  // 采购来源说明（首页显眼位置）
+  source: { zh: "商品采购自中国山姆会员店 · 全部正品", en: "Sourced from Sam's Club China · 100% authentic" },
+  shopNameEn: "MOON'S CHOICE",
   announce: { zh: "满 S$68 免费送货上门 · 通常 2–3 天送达",
               en: "Free delivery over S$68 · Usually delivered in 2–3 days" },
   eyebrow:  { zh: "From China · To Singapore", en: "From China · To Singapore" },
@@ -499,10 +506,10 @@ const CONFIG = {
   // 品牌理念（首页商品下方）
   story: {
     title: { zh: "把最好的中国味道，带到新加坡", en: "The best of China, closer to home" },
-    text:  { zh: "我们的初心很简单：把中国最好、最优质的产品带到新加坡。从各地的风味肉脯、果干坚果，到日常离不开的饮品和粮油，每一件都经过我们比较、挑选，只把真正值得的好东西带给你。",
-             en: "Our mission is simple: bring the best, highest-quality products from China to Singapore. From regional jerky and dried fruits to the drinks and pantry staples you reach for every day, every item is compared and hand-picked, so only the ones truly worth it make it to you." },
+    text:  { zh: "我们的初心很简单：把中国最好、最优质的产品带到新加坡。从各地的风味肉脯、果干坚果，到日常离不开的饮品和粮油，全部商品采购自中国山姆会员店，保证正品，每一件都经过我们比较、挑选，只把真正值得的好东西带给你。",
+             en: "Our mission is simple: bring the best, highest-quality products from China to Singapore. From regional jerky and dried fruits to the drinks and pantry staples you reach for every day, every item is sourced from Sam's Club China, 100% authentic, and hand-picked, so only the ones truly worth it make it to you." },
     points: [
-      { b: { zh: "源自中国", en: "Sourced from China" },   s: { zh: "寻找各地口碑好物与经典风味", en: "Well-loved favourites and classic regional flavours" } },
+      { b: { zh: "山姆正品", en: "100% authentic" },   s: { zh: "全部采购自中国山姆会员店", en: "Every item sourced from Sam's Club China" } },
       { b: { zh: "品质优先", en: "Quality first" },        s: { zh: "只选我们自己也愿意买的", en: "Only what we'd happily buy ourselves" } },
       { b: { zh: "新加坡送达", en: "Delivered in Singapore" }, s: { zh: "网上下单，通常 2–3 天送货上门", en: "Order online, usually at your door in 2–3 days" } },
     ],
@@ -521,14 +528,14 @@ const CONFIG = {
   paynow: {
     type: "mobile",            // "mobile" = 手机号 PayNow；"uen" = 公司 UEN
     id:   "+6585880248",       // ← 你的 PayNow 手机号（带 +65）或 UEN
-    name: "SAMS CHOICE",       // 收款名（只能用英文，最多 25 个字符）
+    name: "MOONS CHOICE",       // 收款名（只能用英文，最多 25 个字符）
     demo: false,               // ← 演示二维码：填好真实 PayNow 后改成 false
   },
   holdMinutes:  30,            // 付款页有效时间（分钟）
   allowPickup:  true,
   pickupNote: { zh: "自取地点和时间确认订单时告知。", en: "We'll share the pickup location and time when we confirm your order." },
-  disclaimer: { zh: "本店为独立经营的代购店铺，与山姆会员商店 / Walmart 无任何关联。商品图片及信息仅供参考。",
-                en: "An independent personal-shopping store, not affiliated with Sam's Club or Walmart. Product images and details are for reference only." },
+  disclaimer: { zh: "本店为独立经营的代购店铺，商品采购自中国山姆会员店，本店与山姆会员商店 / Walmart 无官方关联。商品图片及信息仅供参考。",
+                en: "An independent personal-shopping store. Products are purchased from Sam's Club China; we are not officially affiliated with Sam's Club or Walmart. Product images and details are for reference only." },
   currency:   "S$",
 
   // Shopee 店铺信息
@@ -563,7 +570,7 @@ const CONFIG = {
 const I18N = {
 zh: {
   cart:"购物车", search:"搜索商品…", shopNow:"开始选购",
-  svc1b:()=>`满 $${CONFIG.delivery.freeOver} 包邮`, svc1:()=>`通常 ${L(DL.eta)}送货上门`, svc2b:"专人确认", svc2:"WhatsApp / Email 确认订单", svc3b:"严选好物", svc3:"每一件都亲自挑选",
+  svc1b:()=>`满 $${CONFIG.delivery.freeOver} 包邮`, svc1:()=>`通常 ${L(DL.eta)}送货上门`, svc2b:"山姆正品", svc2:"采购自中国山姆会员店", svc3b:"严选好物", svc3:"每一件都亲自挑选",
   allProducts:"全部商品", inStockOnly:"只看有货", sortDefault:"推荐排序", sortNew:"最新上架", sortPa:"价格 低→高", sortPd:"价格 高→低", details:"商品详情",
   cat_all:"全部", cat_meat:"肉脯卤味", cat_fruitnut:"果干坚果", cat_snack:"饼干零食", cat_drink:"饮品", cat_ready:"速食即食", cat_pantry:"粮油调味",
   count:n=>`共 ${n} 件商品`, soldOut:"售罄", onlyLeft:n=>`仅剩 ${n}`, nOpts:n=>`${n} 种规格`, from:" 起", noResults:"没有找到相关商品",
@@ -599,7 +606,7 @@ zh: {
 },
 en: {
   cart:"Cart", search:"Search products…", shopNow:"Shop now",
-  svc1b:()=>`Free delivery over $${CONFIG.delivery.freeOver}`, svc1:()=>`Delivered to your door in ${L(DL.eta)}`, svc2b:"Personal service", svc2:"Orders confirmed by WhatsApp / email", svc3b:"Hand-picked", svc3:"Every item personally selected",
+  svc1b:()=>`Free delivery over $${CONFIG.delivery.freeOver}`, svc1:()=>`Delivered to your door in ${L(DL.eta)}`, svc2b:"100% authentic", svc2:"Sourced from Sam's Club China", svc3b:"Hand-picked", svc3:"Every item personally selected",
   allProducts:"All Products", inStockOnly:"In stock only", sortDefault:"Featured", sortNew:"Newest", sortPa:"Price: low → high", sortPd:"Price: high → low", details:"Product Details",
   cat_all:"All", cat_meat:"Jerky & Deli", cat_fruitnut:"Dried Fruit & Nuts", cat_snack:"Biscuits & Snacks", cat_drink:"Drinks", cat_ready:"Ready to Eat", cat_pantry:"Pantry",
   count:n=>`${n} products`, soldOut:"Sold out", onlyLeft:n=>`Only ${n} left`, nOpts:n=>`${n} options`, from:" from", noResults:"No matching products",
@@ -670,6 +677,7 @@ function applyStatic(){
   $("#eyebrow").textContent = L(CONFIG.eyebrow);
   $("#ann").textContent = L(CONFIG.announce);
   $("#subline").textContent = L(CONFIG.subline);
+  $("#srcBadge").innerHTML = `<i>✓</i>${esc(L(CONFIG.source))}`;
   $("#storyTitle").textContent = L(CONFIG.story.title);
   $("#storyText").textContent = L(CONFIG.story.text);
   $("#storyPts").innerHTML = CONFIG.story.points.map((x,i)=>`<div><i>0${i+1}</i><b>${esc(L(x.b))}</b><span>${esc(L(x.s))}</span></div>`).join("");
@@ -926,7 +934,7 @@ let pending = null;   // 正在付款的订单草稿
 const api = body => fetch(CONFIG.orderApi,{method:"POST",body:JSON.stringify(body)}).then(r=>r.json());
 function localOrderNo(){
   const d=new Date(), z=pad2;
-  return `SC${String(d.getFullYear()).slice(2)}${z(d.getMonth()+1)}${z(d.getDate())}-${Math.floor(Math.random()*9000+1000)}`;
+  return `MC${String(d.getFullYear()).slice(2)}${z(d.getMonth()+1)}${z(d.getDate())}-${Math.floor(Math.random()*9000+1000)}`;
 }
 function payRef(){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s=""; for(let i=0;i<6;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
 

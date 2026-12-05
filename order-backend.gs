@@ -126,7 +126,7 @@ function notify_(r, sheetUrl) {
     '',
     '订单表格：' + sheetUrl,
   ].filter(x => x !== null);
-  const opts = { name: "Sam's Choice 订单" };
+  const opts = { name: "明月优选 Moon's Choice" };
   if (get('确认方式') === 'Email' && get('邮箱')) opts.replyTo = get('邮箱');   // 直接回复即可联系顾客
   MailApp.sendEmail(NOTIFY_EMAIL,
     '新订单 ' + get('订单号') + ' · ' + money('应付总计') + ' · ' + get('姓名'),
@@ -140,10 +140,10 @@ function release_(o) {
   return { ok: true };
 }
 
-// 订单号：SC + 年月日 + 当天序号，例如 SC261201-003
+// 订单号：SC + 年月日 + 当天序号，例如 MC261201-003
 function nextOrderNo_(v) {
   const day = Utilities.formatDate(new Date(), 'Asia/Singapore', 'yyMMdd');
-  const prefix = 'SC' + day + '-';
+  const prefix = 'MC' + day + '-';
   let n = 0;
   for (let i = 1; i < v.length; i++) if (String(v[i][C['订单号']]).indexOf(prefix) === 0) n++;
   return prefix + String(n + 1).padStart(3, '0');
