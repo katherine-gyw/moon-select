@@ -520,9 +520,9 @@ const CONFIG = {
   },
   paynow: {
     type: "mobile",            // "mobile" = 手机号 PayNow；"uen" = 公司 UEN
-    id:   "+6500000000",       // ← 你的 PayNow 手机号（带 +65）或 UEN
+    id:   "+6585880248",       // ← 你的 PayNow 手机号（带 +65）或 UEN
     name: "SAMS CHOICE",       // 收款名（只能用英文，最多 25 个字符）
-    demo: true,                // ← 演示二维码：填好真实 PayNow 后改成 false
+    demo: false,               // ← 演示二维码：填好真实 PayNow 后改成 false
   },
   holdMinutes:  30,            // 付款页有效时间（分钟）
   allowPickup:  true,
@@ -986,7 +986,7 @@ function renderPay(){
     <div class="qrw"><div class="pnl">PAYNOW</div><img src="${src}" alt="PayNow QR">${CONFIG.paynow.demo?`<div class="demo">DEMO</div>`:""}</div>
     <div class="cd" id="cd"></div>
     <div class="kv">
-      <div><span>${t("payTo")}</span><b>${esc(CONFIG.paynow.id)}</b><button type="button" data-copy="${esc(CONFIG.paynow.id.replace(/\s/g,""))}">${t("copy")}</button></div>
+      <div><span>${t("payTo")}</span><b>${esc(CONFIG.paynow.id.replace(/^\+65(\d{4})(\d{4})$/,"+65 $1 $2"))}</b><button type="button" data-copy="${esc(CONFIG.paynow.id.replace(/\s/g,""))}">${t("copy")}</button></div>
       <div><span>${t("payee")}</span><b>${esc(CONFIG.paynow.name)}</b></div>
       <div><span>${t("amount")}</span><b>${money(o.total)}</b><button type="button" data-copy="${o.total.toFixed(2)}">${t("copy")}</button></div>
       <div><span>${t("ref")}</span><b style="color:var(--accent);letter-spacing:2px">${o.ref}</b><button type="button" data-copy="${o.ref}">${t("copy")}</button></div>
