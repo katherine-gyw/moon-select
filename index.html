@@ -50,6 +50,16 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,253,249,.94);backdro
 .hero .src{display:flex;width:fit-content;align-items:center;gap:10px;margin:-12px 0 30px;padding:8px 14px;border:1px solid rgba(239,195,92,.45);color:var(--gold-lt);font-size:13px;letter-spacing:2px;background:rgba(239,195,92,.08)}
 .hero .src i{font-style:normal;color:var(--gold);font-weight:700}
 html[lang=en] .hero .src{letter-spacing:.5px}
+.hero .hs{display:block;width:fit-content;margin:0 0 32px;text-decoration:none;color:inherit}
+.hs-t{font-size:12px;letter-spacing:3px;color:var(--gold-lt);margin-bottom:10px;display:flex;align-items:center;gap:10px;text-transform:uppercase}
+.hs-st{color:var(--gold-lt);letter-spacing:2px;font-size:13px}
+.hs-n{display:flex}
+.hs-n div{padding:0 26px;display:flex;flex-direction:column;gap:2px}
+.hs-n div:first-child{padding-left:0}
+.hs-n div+div{border-left:1px solid rgba(239,195,92,.3)}
+.hs-n b{font-family:var(--serif);font-size:34px;font-weight:600;color:#fff;line-height:1.1;letter-spacing:.5px}
+.hs-n span{font-size:11.5px;color:#bcc1dc;letter-spacing:2px}
+html[lang=en] .hs-t,html[lang=en] .hs-n span{letter-spacing:1px}
 .hero .cta{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:var(--dark);border:0;padding:14px 30px;font-size:14px;letter-spacing:3px;border-radius:2px;transition:.2s}
 .hero .cta:hover{background:var(--gold-lt)}
 .mosaic{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;transform:rotate(-2deg)}
@@ -346,6 +356,11 @@ html[lang=en] .shopee{letter-spacing:1.5px}
   .hero p.sub{font-size:12.5px;letter-spacing:1px;margin-bottom:22px}
   .hero .cta{padding:12px 24px;font-size:13px;letter-spacing:2px}
   .hero .src{font-size:11.5px;letter-spacing:1px;margin:-8px 0 22px;padding:7px 11px}
+  .hero .hs{margin-bottom:24px}
+  .hs-t{font-size:11px;letter-spacing:1.5px;margin-bottom:8px}
+  .hs-n div{padding:0 18px}
+  .hs-n b{font-size:26px}
+  .hs-n span{font-size:10.5px;letter-spacing:1px}
   .mosaic{max-width:300px;margin:0 auto;gap:10px}
   .mosaic img:nth-child(2){transform:translateY(-16px)}
   .svc{padding:0}
@@ -420,6 +435,7 @@ html[lang=en] .shopee{letter-spacing:1.5px}
     <h1 id="tagline"></h1>
     <p class="sub" id="subline"></p>
     <p class="src" id="srcBadge"></p>
+    <a class="hs" id="heroShopee" href="#trust"></a>
     <button class="cta" id="shopNow"><span data-i18n="shopNow"></span> <span aria-hidden="true">→</span></button>
   </div>
   <div class="mosaic" id="mosaic"></div>
@@ -553,9 +569,9 @@ const CONFIG = {
   // Shopee 店铺信息
   shopee: {
     url:     "https://shopee.sg/katherine_kkk",
-    rating:  "4.9",
+    rating:  "4.9+",
     reviews: "200+",
-    orders:  { zh: "近 1000", en: "~1,000" },
+    orders:  { zh: "1000+", en: "1,000+" },
   },
   // 顾客好评 —— 从 Shopee 复制真实评价贴进来，每条一行；留空则不显示评价
   // 用户名直接填原名即可，网页上会自动打码（例如 katherine → k*******e）
@@ -612,8 +628,8 @@ zh: {
   mOrder:"订单", mSpec:"规格", mSub:"商品合计", mFee:"运费", mFree:"免运费", mTotal:"应付总计",
   mPaid:(a,r)=>`付款: PayNow 已付 ${a}（付款备注 ${r}），请核实`, mName:"姓名", mPhone:"电话", mShip:"取货方式",  mAddr:"地址", mWa:"WhatsApp", mEmail:"邮箱", mNote:"备注",
   doneTitle:"订单已生成", orderNo:n=>`订单号 #${n}`,  doneNote:v=>v==="email"?"我们核实付款后会通过 Email 与你确认，并约定送货时间。<br>请点下面按钮把订单邮件发给我们，方便查询。":"我们核实付款后会通过 WhatsApp 与你确认，并约定送货时间。<br>请点下面按钮把订单发给我们，方便查询。",
-  trustTitle:"深受 Shopee 顾客信赖", trustSub:"同一家店，Shopee 上的真实评价", stRating:"店铺评分", stReviews:"买家评价", stOrders:"累计成交",
-  visitShopee:"访问我们的 Shopee 店铺", svcRate:r=>`Shopee ${r} ★`, svcRate2:n=>`${n} 条买家评价`,
+  trustTitle:"Shopee 高分店铺", trustSub:"同一家店 · 1000+ 订单 · 店铺评分 4.9+ · 以下为 Shopee 真实评价", stRating:"店铺评分", stReviews:"买家评价", stOrders:"累计订单",
+  visitShopee:"访问我们的 Shopee 店铺", svcRate:r=>`Shopee ${r} ★`, svcRate2:(n,o)=>`${o} 订单 · ${n} 条评价`, hsTitle:"Shopee 高分店铺", hsRating:"店铺评分", hsOrders:"累计订单", hsReviews:"买家评价",
   openWa:"打开 WhatsApp 发送订单", openMail:"发送订单邮件", alsoWa:"也可以用 WhatsApp 发送", mailSubj:n=>`新订单 #${n}`, mailHint:e=>`如果没有自动打开邮件 App，请复制订单内容发送到 <b>${e}</b>`, copyOrder:"复制订单内容", cont:"继续购物", copiedOrder:"已复制订单内容",
 },
 en: {
@@ -648,8 +664,8 @@ en: {
   mOrder:"Order", mSpec:"Option", mSub:"Subtotal", mFee:"Delivery", mFree:"Free", mTotal:"Total",
   mPaid:(a,r)=>`Payment: PayNow ${a} paid (ref ${r}) — please verify`, mName:"Name", mPhone:"Phone", mShip:"Method",  mAddr:"Address", mWa:"WhatsApp", mEmail:"Email", mNote:"Notes",
   doneTitle:"Order Placed", orderNo:n=>`Order #${n}`,  doneNote:v=>v==="email"?"We'll verify your payment and confirm by email, and arrange a delivery time.<br>Tap below to email us your order for reference.":"We'll verify your payment and confirm on WhatsApp, and arrange a delivery time.<br>Tap below to send us your order for reference.",
-  trustTitle:"Trusted on Shopee", trustSub:"Same shop — real reviews from our Shopee customers", stRating:"Shop rating", stReviews:"Buyer reviews", stOrders:"Orders completed",
-  visitShopee:"Visit our Shopee store", svcRate:r=>`${r} ★ on Shopee`, svcRate2:n=>`${n} buyer reviews`,
+  trustTitle:"Top-rated on Shopee", trustSub:"Same shop · 1,000+ orders · 4.9+ shop rating · real reviews from Shopee buyers", stRating:"Shop rating", stReviews:"Buyer reviews", stOrders:"Orders",
+  visitShopee:"Visit our Shopee store", svcRate:r=>`${r} ★ on Shopee`, svcRate2:(n,o)=>`${o} orders · ${n} reviews`, hsTitle:"Top-rated Shopee store", hsRating:"Shop rating", hsOrders:"Orders", hsReviews:"Reviews",
   openWa:"Send order on WhatsApp", openMail:"Email my order", alsoWa:"Or send via WhatsApp", mailSubj:n=>`New order #${n}`, mailHint:e=>`If your mail app doesn't open, copy the order and send it to <b>${e}</b>`, copyOrder:"Copy order", cont:"Continue shopping", copiedOrder:"Order copied",
 },
 };
@@ -701,7 +717,9 @@ function applyStatic(){
   document.title = `${CONFIG.shopName} ${CONFIG.shopNameEn}`;
   const sp=CONFIG.shopee;
   $("#svcRate").textContent = t("svcRate", sp.rating);
-  $("#svcRate2").textContent = t("svcRate2", sp.reviews);
+  $("#svcRate2").textContent = t("svcRate2", sp.reviews, L(sp.orders));
+  $("#heroShopee").innerHTML = `<div class="hs-t"><span class="hs-st">★★★★★</span>${esc(t("hsTitle"))}</div>
+    <div class="hs-n"><div><b>${esc(sp.rating)}</b><span>${t("hsRating")}</span></div><div><b>${esc(L(sp.orders))}</b><span>${t("hsOrders")}</span></div><div><b>${esc(sp.reviews)}</b><span>${t("hsReviews")}</span></div></div>`;
   $("#stRating").innerHTML = `${esc(sp.rating)}<em>★</em>`;
   $("#stReviews").textContent = sp.reviews;
   $("#stOrders").textContent = L(sp.orders);
