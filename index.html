@@ -70,9 +70,29 @@ html[lang=en] .hero .src{letter-spacing:.5px}
 html[lang=en] .hs-t,html[lang=en] .hs-n span{letter-spacing:1px}
 .hero .cta{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:var(--dark);border:0;padding:14px 30px;font-size:14px;letter-spacing:3px;border-radius:2px;transition:.2s}
 .hero .cta:hover{background:var(--gold-lt)}
-.mosaic{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;transform:rotate(-2deg)}
-.mosaic img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:2px;box-shadow:0 20px 40px rgba(0,0,0,.45)}
-.mosaic img:nth-child(2){transform:translateY(-26px)}
+.mosaic{position:relative;width:100%;max-width:560px;aspect-ratio:1/0.86;margin-left:auto}
+.mosaic .moon{position:absolute;left:50%;top:44%;width:74%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,rgba(239,195,92,.30),rgba(239,195,92,.08) 55%,transparent 72%);box-shadow:inset 0 0 0 1px rgba(239,195,92,.28)}
+.mosaic .moon::after{content:"";position:absolute;inset:-7%;border-radius:50%;border:1px dashed rgba(239,195,92,.18)}
+.mosaic .waves{position:absolute;left:6%;right:6%;bottom:4%;height:11%;opacity:.5}
+.mc{position:absolute;background:#fff;padding:9px 9px 0;box-shadow:0 26px 50px rgba(6,10,35,.5);cursor:pointer;transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
+.mc img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;display:block;pointer-events:none}
+.mc .cap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 3px 10px;border-top:1px solid #eee5d6;margin-top:6px;pointer-events:none}
+.mc .cap span{font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.3px}
+.mc .cap b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mc .rib{position:absolute;top:18px;left:-6px;background:var(--gold-lt);color:var(--dark);font-size:10.5px;font-weight:700;letter-spacing:2px;padding:4px 10px;pointer-events:none;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.mc.c1{width:46%;left:27%;top:9%;z-index:3;animation:flo 7s ease-in-out infinite}
+.mc.c2{width:35%;left:1%;top:27%;z-index:2;transform:rotate(-7deg);animation:flo2 8s ease-in-out infinite}
+.mc.c3{width:35%;right:1%;top:27%;z-index:2;transform:rotate(7deg);animation:flo3 8.5s ease-in-out infinite}
+.mc:hover{z-index:4;box-shadow:0 34px 60px rgba(6,10,35,.6)}
+.mc.c2 .cap,.mc.c3 .cap{display:none}
+.mc.c2,.mc.c3{padding-bottom:9px}
+.mc.c1:hover{transform:translateY(-8px)} .mc.c2:hover{transform:rotate(-4deg) translateY(-8px)} .mc.c3:hover{transform:rotate(4deg) translateY(-8px)}
+.mc:hover{animation-play-state:paused}
+@keyframes flo{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes flo2{0%,100%{translate:0 0}50%{translate:0 6px}}
+@keyframes flo3{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@media (prefers-reduced-motion:reduce){.mc{animation:none!important}}
 .svc{max-width:1240px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
 .svc div{padding:22px 10px;text-align:center;font-size:13px;color:var(--ink2);letter-spacing:1px}
 .svc div+div{border-left:1px solid var(--line)}
@@ -221,7 +241,7 @@ footer p{margin:6px 0}
 @media (max-width:860px){
   .hero{grid-template-columns:1fr;padding:44px 20px 40px;gap:34px}
   .hero h1{font-size:32px}
-  .mosaic{max-width:420px}
+  .mosaic{max-width:480px;margin:0 auto}
 }
 @media (max-width:760px){.pwrap{grid-template-columns:minmax(0,1fr)} .pdet{padding:22px 20px}}
 @media (max-width:640px){
@@ -391,8 +411,13 @@ html[lang=en] .shopee{letter-spacing:1.5px}
   .hs-n div{padding:0 18px}
   .hs-n b{font-size:26px}
   .hs-n span{font-size:10.5px;letter-spacing:1px}
-  .mosaic{max-width:300px;margin:0 auto;gap:10px}
-  .mosaic img:nth-child(2){transform:translateY(-16px)}
+  .mosaic{max-width:360px;margin:4px auto 0}
+  .mc{padding:5px 5px 0}
+  .mc .cap{padding:6px 2px 7px;margin-top:4px}
+  .mc .cap span{font-size:9.5px} .mc .cap b{font-size:10.5px}
+  .mc.c2,.mc.c3{padding-bottom:5px}
+  .mosaic{aspect-ratio:1/0.8}
+  .mc .rib{font-size:8.5px;padding:3px 7px;top:10px;letter-spacing:1px}
   .svc{padding:0}
   .svc div{padding:14px 4px}
   .svc div span{display:none}
@@ -674,7 +699,7 @@ zh: {
   mPaid:(a,r)=>`付款: PayNow 已付 ${a}（付款备注 ${r}），请核实`, mName:"姓名", mPhone:"电话", mShip:"取货方式",  mAddr:"地址", mWa:"WhatsApp", mEmail:"邮箱", mNote:"备注",
   doneTitle:"订单已生成", orderNo:n=>`订单号 #${n}`,  doneNote:v=>v==="email"?"我们核实付款后会通过 Email 与你确认，并约定送货时间。<br>请点下面按钮把订单邮件发给我们，方便查询。":"我们核实付款后会通过 WhatsApp 与你确认，并约定送货时间。<br>请点下面按钮把订单发给我们，方便查询。",
   trustTitle:"Shopee 高分店铺", trustSub:"同一家店 · 1000+ 订单 · 店铺评分 4.9+ · 以下为 Shopee 真实评价", stRating:"店铺评分", stReviews:"买家评价", stOrders:"累计订单",
-  visitShopee:"访问我们的 Shopee 店铺", svcRate:r=>`Shopee ${r} ★`, svcRate2:(n,o)=>`${o} 订单 · ${n} 条评价`, share:"分享", shareShop:"分享给朋友", shWa:"WhatsApp", shTg:"Telegram", shFb:"Facebook", shCopy:"复制链接", shCopied:"链接已复制，快去粘贴分享吧", shScan:"或让朋友扫码打开", hsTitle:"Shopee 高分店铺", hsRating:"店铺评分", hsOrders:"累计订单", hsReviews:"买家评价",
+  visitShopee:"访问我们的 Shopee 店铺", svcRate:r=>`Shopee ${r} ★`, svcRate2:(n,o)=>`${o} 订单 · ${n} 条评价`, share:"分享", shareShop:"分享给朋友", shWa:"WhatsApp", shTg:"Telegram", shFb:"Facebook", shCopy:"复制链接", shCopied:"链接已复制，快去粘贴分享吧", shScan:"或让朋友扫码打开", bestTag:"人气爆款", hsTitle:"Shopee 高分店铺", hsRating:"店铺评分", hsOrders:"累计订单", hsReviews:"买家评价",
   openWa:"打开 WhatsApp 发送订单", openMail:"发送订单邮件", alsoWa:"也可以用 WhatsApp 发送", mailSubj:n=>`新订单 #${n}`, mailHint:e=>`如果没有自动打开邮件 App，请复制订单内容发送到 <b>${e}</b>`, copyOrder:"复制订单内容", cont:"继续购物", copiedOrder:"已复制订单内容",
 },
 en: {
@@ -710,7 +735,7 @@ en: {
   mPaid:(a,r)=>`Payment: PayNow ${a} paid (ref ${r}) — please verify`, mName:"Name", mPhone:"Phone", mShip:"Method",  mAddr:"Address", mWa:"WhatsApp", mEmail:"Email", mNote:"Notes",
   doneTitle:"Order Placed", orderNo:n=>`Order #${n}`,  doneNote:v=>v==="email"?"We'll verify your payment and confirm by email, and arrange a delivery time.<br>Tap below to email us your order for reference.":"We'll verify your payment and confirm on WhatsApp, and arrange a delivery time.<br>Tap below to send us your order for reference.",
   trustTitle:"Top-rated on Shopee", trustSub:"Same shop · 1,000+ orders · 4.9+ shop rating · real reviews from Shopee buyers", stRating:"Shop rating", stReviews:"Buyer reviews", stOrders:"Orders",
-  visitShopee:"Visit our Shopee store", svcRate:r=>`${r} ★ on Shopee`, svcRate2:(n,o)=>`${o} orders · ${n} reviews`, share:"Share", shareShop:"Share with friends", shWa:"WhatsApp", shTg:"Telegram", shFb:"Facebook", shCopy:"Copy link", shCopied:"Link copied — paste it anywhere to share", shScan:"Or let a friend scan to open", hsTitle:"Top-rated Shopee store", hsRating:"Shop rating", hsOrders:"Orders", hsReviews:"Reviews",
+  visitShopee:"Visit our Shopee store", svcRate:r=>`${r} ★ on Shopee`, svcRate2:(n,o)=>`${o} orders · ${n} reviews`, share:"Share", shareShop:"Share with friends", shWa:"WhatsApp", shTg:"Telegram", shFb:"Facebook", shCopy:"Copy link", shCopied:"Link copied — paste it anywhere to share", shScan:"Or let a friend scan to open", bestTag:"BEST SELLER", hsTitle:"Top-rated Shopee store", hsRating:"Shop rating", hsOrders:"Orders", hsReviews:"Reviews",
   openWa:"Send order on WhatsApp", openMail:"Email my order", alsoWa:"Or send via WhatsApp", mailSubj:n=>`New order #${n}`, mailHint:e=>`If your mail app doesn't open, copy the order and send it to <b>${e}</b>`, copyOrder:"Copy order", cont:"Continue shopping", copiedOrder:"Order copied",
 },
 };
@@ -777,15 +802,22 @@ function setLang(l){
   if(l===LANG) return;
   const f=$("#cf"); if(f && view==="checkout") Object.assign(saved, Object.fromEntries(new FormData(f)));
   LANG=l; localStorage.setItem("sc_lang",l);
-  applyStatic(); renderChips(); renderGrid();
+  applyStatic(); renderChips(); renderGrid(); renderMosaic();
   if($("#pm").classList.contains("show") && cur) renderProduct();
   if($("#drawer").classList.contains("show")) ({cart:renderCart, checkout:renderCheckout, pay:renderPay, done:()=>renderDone(lastDone)})[view]();
 }
 $("#langSw").onclick = e=>{ const b=e.target.closest("button"); if(b) setLang(b.dataset.lang); };
 $("#shopNow").onclick = ()=>$("#shop").scrollIntoView({behavior:"smooth"});
-$("#mosaic").innerHTML = ["40127397132","53054849157","51904995537"].map(id=>byId[id]).filter(Boolean)
-  .map(p=>`<img src="${p.imgs[0]}" alt="" data-id="${p.id}" style="cursor:pointer">`).join("");
-$("#mosaic").onclick = e=>{ if(e.target.dataset.id) openProduct(e.target.dataset.id); };
+function renderMosaic(){
+  const short = p=>p.name.replace(/^\[[^\]]*\]\s*/,"").split(/\s*[|｜]\s*/)[0];
+  const lo = p=>Math.min(...p.v.map(v=>v.p));
+  const ps = ["40127397132","53054849157","51904995537"].map(id=>byId[id]).filter(Boolean);
+  const card = (p,c,rib)=>p?`<div class="mc ${c}" data-id="${p.id}">${rib?`<div class="rib">${t("bestTag")}</div>`:""}<img src="${p.imgs[0]}" alt=""><div class="cap"><span>${esc(short(p))}</span><b>${money(lo(p))}</b></div></div>`:"";
+  $("#mosaic").innerHTML = `<div class="moon"></div>
+    <svg class="waves" viewBox="0 0 400 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18c33-14 67-14 100 0s67 14 100 0 67-14 100 0 67 14 100 0" fill="none" stroke="#efc35c" stroke-width="2"/><path d="M40 38c27-11 53-11 80 0s53 11 80 0 53-11 80 0 53 11 80 0" fill="none" stroke="#c4902f" stroke-width="1.6"/></svg>
+    ${card(ps[1],"c2")}${card(ps[2],"c3")}${card(ps[0],"c1",true)}`;
+}
+$("#mosaic").onclick = e=>{ const c=e.target.closest(".mc"); if(c) openProduct(c.dataset.id); };
 
 /* ---------- reviews ---------- */
 function maskName(n){
@@ -1164,7 +1196,7 @@ function renderDone(d){
   if(d.first){ d.first=false; if(em) location.href=mail; else window.open(wa,"_blank"); }
 }
 
-applyStatic(); renderChips(); renderGrid(); renderBadge();
+applyStatic(); renderChips(); renderGrid(); renderBadge(); renderMosaic();
 </script>
 </body>
 </html>
