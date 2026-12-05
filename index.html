@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>明月优选 Moon Select</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="明月优选 Moon Select">
+<meta property="og:title" content="明月优选 Moon Select · 一湾明月照南洋，添乐千万家">
+<meta property="og:description" content="中国山姆会员店正品 · Shopee 4.9+ 高分店铺 · 1000+ 订单 · 新加坡送货上门">
+<meta property="og:url" content="https://katherine-gyw.github.io/moon-select/">
+<meta property="og:image" content="https://katherine-gyw.github.io/moon-select/images/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><mask id='mmk'><rect width='64' height='64' fill='%23fff'/><circle cx='36' cy='21' r='14' fill='%23000'/></mask></defs><circle cx='32' cy='32' r='32' fill='%231f2858'/><circle cx='27' cy='27' r='16' fill='%23efc35c' mask='url(%23mmk)'/><circle cx='45' cy='23' r='1.6' fill='%23efc35c'/><circle cx='42' cy='36.5' r='2.4' fill='%23efc35c'/><path d='M10 46c5-3.2 9-3.2 14 0s9 3.2 14 0 9-3.2 14 0' fill='none' stroke='%23efc35c' stroke-width='2.6' stroke-linecap='round'/><path d='M15 52c4.5-2.6 8-2.6 12.5 0s8 2.6 12.5 0 8-2.6 10 -.6' fill='none' stroke='%23b8923f' stroke-width='2.2' stroke-linecap='round'/></svg>">
 <meta name="description" content="明月优选 Moon Select · 一湾明月照南洋，添乐千万家 · 商品采购自中国山姆会员店，全部正品 · 把最好、最优质的中国产品带到新加坡 · 零食、肉脯、果干坚果、饮品、粮油，网上下单，送货上门">
 <style>
@@ -296,6 +304,25 @@ html[lang=en] .btn{letter-spacing:1.5px}
 .pts span{font-size:12.5px;color:#9ba1c4;letter-spacing:1px;line-height:1.7}
 html[lang=en] .sin h2,html[lang=en] .pts b{letter-spacing:1px}
 html[lang=en] .sin p{letter-spacing:.3px}
+/* share */
+.share-btn{background:none;border:0;color:var(--ink);display:flex;align-items:center;gap:6px;padding:8px 4px;font-size:13px;letter-spacing:1px;white-space:nowrap}
+.share-btn:hover{color:var(--gold)}
+.tbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.sharebig{background:var(--ink);color:var(--paper);cursor:pointer;font:inherit;font-size:13px;letter-spacing:3px}
+.sharebig:hover{background:var(--gold);border-color:var(--gold);color:var(--paper)}
+.fshare{background:none;border:1px solid rgba(239,195,92,.5);color:var(--gold-lt);padding:10px 26px;font-size:12.5px;letter-spacing:3px;margin:0 0 22px;cursor:pointer}
+.fshare:hover{background:rgba(239,195,92,.12)}
+.shm{left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);border-radius:2px}
+.shw{padding:22px 24px 26px;display:flex;flex-direction:column;gap:22px}
+.sho{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sho a,.sho button{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--ink2);font-size:12px;background:none;border:0;padding:6px 0;cursor:pointer;font:inherit;font-size:12px}
+.sho i{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:700;font-size:19px;font-family:Arial,sans-serif}
+.sho a:hover i,.sho button:hover i{transform:translateY(-2px);transition:.2s}
+.shq{display:flex;flex-direction:column;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:18px}
+.shq img{width:150px;height:150px;image-rendering:pixelated}
+.shq small{color:var(--muted);font-size:12px;letter-spacing:1px}
+.shq code{font-size:11px;color:var(--ink2);word-break:break-all;text-align:center}
+html[lang=en] .sharebig,html[lang=en] .fshare{letter-spacing:1px}
 /* shopee trust */
 .trust{background:var(--paper);border-top:1px solid var(--line)}
 .tin{max-width:1240px;margin:0 auto;padding:70px 24px 76px;text-align:center}
@@ -357,6 +384,9 @@ html[lang=en] .shopee{letter-spacing:1.5px}
   .hero .cta{padding:12px 24px;font-size:13px;letter-spacing:2px}
   .hero .src{font-size:11.5px;letter-spacing:1px;margin:-8px 0 22px;padding:7px 11px}
   .hero .hs{margin-bottom:24px}
+  .share-btn{padding:6px 2px}
+  .share-btn .lbl{display:none}
+  .shm{left:0;right:0;bottom:0;top:auto;transform:none;width:100%}
   .hs-t{font-size:11px;letter-spacing:1.5px;margin-bottom:8px}
   .hs-n div{padding:0 18px}
   .hs-n b{font-size:26px}
@@ -421,6 +451,10 @@ html[lang=en] .shopee{letter-spacing:1.5px}
       <input id="q" type="search" data-i18n-ph="search" autocomplete="off">
     </div>
     <div class="lang" id="langSw"><button data-lang="zh">中</button><i>/</i><button data-lang="en">EN</button></div>
+    <button class="share-btn" data-share aria-label="share">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3"/></svg>
+      <span class="lbl" data-i18n="share"></span>
+    </button>
     <button class="cart-btn" id="openCart">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>
       <span class="lbl" data-i18n="cart"></span><span class="badge" id="cartCount">0</span>
@@ -486,7 +520,8 @@ html[lang=en] .shopee{letter-spacing:1.5px}
       <div><b id="stOrders"></b><span data-i18n="stOrders"></span></div>
     </div>
     <div class="revs" id="revs"></div>
-    <a class="shopee" id="shopeeLink" target="_blank" rel="noopener"><span data-i18n="visitShopee"></span> →</a>
+    <div class="tbtns"><a class="shopee" id="shopeeLink" target="_blank" rel="noopener"><span data-i18n="visitShopee"></span> →</a>
+    <button class="shopee sharebig" data-share><span data-i18n="shareShop"></span></button></div>
   </div>
 </section>
 
@@ -494,6 +529,7 @@ html[lang=en] .shopee{letter-spacing:1.5px}
   <svg class="fmk" viewBox="0 0 64 64" aria-hidden="true"><use href="#moonMark"/></svg>
   <div class="flogo" id="fLogo"></div><div class="fen" id="fEn"></div>
   <p class="fslogan" id="fSlogan"></p>
+  <button class="fshare" data-share data-i18n="shareShop"></button>
   <p id="footContact"></p>
   <p id="disclaimer"></p>
 </footer>
@@ -504,6 +540,12 @@ html[lang=en] .shopee{letter-spacing:1.5px}
 <div class="modal pm" id="pm" role="dialog" aria-modal="true">
   <div class="mhead"><h3 data-i18n="details"></h3><button class="x" data-close>×</button></div>
   <div class="mbody" id="pmBody"></div>
+</div>
+
+<!-- share sheet -->
+<div class="modal shm" id="shm" role="dialog" aria-modal="true">
+  <div class="mhead"><h3 data-i18n="shareShop"></h3><button class="x" data-close>×</button></div>
+  <div class="mbody" id="shBody"></div>
 </div>
 
 <!-- cart / checkout drawer -->
@@ -526,6 +568,9 @@ const CONFIG = {
   // 采购来源说明（首页显眼位置）
   source: { zh: "商品采购自中国山姆会员店 · 全部正品", en: "Sourced from Sam's Club China · 100% authentic" },
   shopNameEn: "MOON SELECT",
+  siteUrl:  "https://katherine-gyw.github.io/moon-select/",   // 网站正式地址（换域名后改这里，分享链接用它）
+  shareText: { zh: "明月优选 Moon Select · 中国山姆会员店正品，Shopee 4.9+ 高分店铺，新加坡送货上门 👉",
+               en: "Moon Select · authentic products from Sam's Club China, 4.9+ rated on Shopee, delivered in Singapore 👉" },
   slogan:   { zh: "一湾明月照南洋，添乐千万家", en: "Moonlight over Nanyang, joy to every home" },
   announce: { zh: "满 S$68 免费送货上门 · 通常 2–3 天送达",
               en: "Free delivery over S$68 · Usually delivered in 2–3 days" },
@@ -629,7 +674,7 @@ zh: {
   mPaid:(a,r)=>`付款: PayNow 已付 ${a}（付款备注 ${r}），请核实`, mName:"姓名", mPhone:"电话", mShip:"取货方式",  mAddr:"地址", mWa:"WhatsApp", mEmail:"邮箱", mNote:"备注",
   doneTitle:"订单已生成", orderNo:n=>`订单号 #${n}`,  doneNote:v=>v==="email"?"我们核实付款后会通过 Email 与你确认，并约定送货时间。<br>请点下面按钮把订单邮件发给我们，方便查询。":"我们核实付款后会通过 WhatsApp 与你确认，并约定送货时间。<br>请点下面按钮把订单发给我们，方便查询。",
   trustTitle:"Shopee 高分店铺", trustSub:"同一家店 · 1000+ 订单 · 店铺评分 4.9+ · 以下为 Shopee 真实评价", stRating:"店铺评分", stReviews:"买家评价", stOrders:"累计订单",
-  visitShopee:"访问我们的 Shopee 店铺", svcRate:r=>`Shopee ${r} ★`, svcRate2:(n,o)=>`${o} 订单 · ${n} 条评价`, hsTitle:"Shopee 高分店铺", hsRating:"店铺评分", hsOrders:"累计订单", hsReviews:"买家评价",
+  visitShopee:"访问我们的 Shopee 店铺", svcRate:r=>`Shopee ${r} ★`, svcRate2:(n,o)=>`${o} 订单 · ${n} 条评价`, share:"分享", shareShop:"分享给朋友", shWa:"WhatsApp", shTg:"Telegram", shFb:"Facebook", shCopy:"复制链接", shCopied:"链接已复制，快去粘贴分享吧", shScan:"或让朋友扫码打开", hsTitle:"Shopee 高分店铺", hsRating:"店铺评分", hsOrders:"累计订单", hsReviews:"买家评价",
   openWa:"打开 WhatsApp 发送订单", openMail:"发送订单邮件", alsoWa:"也可以用 WhatsApp 发送", mailSubj:n=>`新订单 #${n}`, mailHint:e=>`如果没有自动打开邮件 App，请复制订单内容发送到 <b>${e}</b>`, copyOrder:"复制订单内容", cont:"继续购物", copiedOrder:"已复制订单内容",
 },
 en: {
@@ -665,7 +710,7 @@ en: {
   mPaid:(a,r)=>`Payment: PayNow ${a} paid (ref ${r}) — please verify`, mName:"Name", mPhone:"Phone", mShip:"Method",  mAddr:"Address", mWa:"WhatsApp", mEmail:"Email", mNote:"Notes",
   doneTitle:"Order Placed", orderNo:n=>`Order #${n}`,  doneNote:v=>v==="email"?"We'll verify your payment and confirm by email, and arrange a delivery time.<br>Tap below to email us your order for reference.":"We'll verify your payment and confirm on WhatsApp, and arrange a delivery time.<br>Tap below to send us your order for reference.",
   trustTitle:"Top-rated on Shopee", trustSub:"Same shop · 1,000+ orders · 4.9+ shop rating · real reviews from Shopee buyers", stRating:"Shop rating", stReviews:"Buyer reviews", stOrders:"Orders",
-  visitShopee:"Visit our Shopee store", svcRate:r=>`${r} ★ on Shopee`, svcRate2:(n,o)=>`${o} orders · ${n} reviews`, hsTitle:"Top-rated Shopee store", hsRating:"Shop rating", hsOrders:"Orders", hsReviews:"Reviews",
+  visitShopee:"Visit our Shopee store", svcRate:r=>`${r} ★ on Shopee`, svcRate2:(n,o)=>`${o} orders · ${n} reviews`, share:"Share", shareShop:"Share with friends", shWa:"WhatsApp", shTg:"Telegram", shFb:"Facebook", shCopy:"Copy link", shCopied:"Link copied — paste it anywhere to share", shScan:"Or let a friend scan to open", hsTitle:"Top-rated Shopee store", hsRating:"Shop rating", hsOrders:"Orders", hsReviews:"Reviews",
   openWa:"Send order on WhatsApp", openMail:"Email my order", alsoWa:"Or send via WhatsApp", mailSubj:n=>`New order #${n}`, mailHint:e=>`If your mail app doesn't open, copy the order and send it to <b>${e}</b>`, copyOrder:"Copy order", cont:"Continue shopping", copiedOrder:"Order copied",
 },
 };
@@ -810,7 +855,7 @@ $("#grid").onclick = e=>{ const c=e.target.closest(".card"); if(c) openProduct(c
 
 /* ---------- overlay helpers ---------- */
 function show(id){ $("#ov").classList.add("show"); $(id).classList.add("show"); document.body.style.overflow="hidden"; }
-function hideAll(){ ["#ov","#pm","#drawer"].forEach(s=>$(s).classList.remove("show")); document.body.style.overflow=""; }
+function hideAll(){ ["#ov","#pm","#drawer","#shm"].forEach(s=>$(s).classList.remove("show")); document.body.style.overflow=""; }
 $("#ov").onclick = hideAll;
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=hideAll);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") hideAll(); });
@@ -819,6 +864,28 @@ async function copyText(s){
   try{ await navigator.clipboard.writeText(s); }
   catch(e){ const ta=document.createElement("textarea"); ta.value=s; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
 }
+
+/* ---------- share ---------- */
+const shopUrl = ()=> CONFIG.siteUrl || (location.origin + location.pathname);
+async function shareShop(){
+  const url=shopUrl(), text=L(CONFIG.shareText), title=`${CONFIG.shopName} ${CONFIG.shopNameEn}`;
+  if(navigator.share && matchMedia("(pointer:coarse)").matches){   // 手机：用系统分享面板
+    try{ await navigator.share({title, text, url}); return; }catch(e){ if(e.name==="AbortError") return; }
+  }
+  const msg=`${text} ${url}`, qr=qrcode(0,"M"); qr.addData(url); qr.make();
+  $("#shBody").innerHTML = `<div class="shw">
+    <div class="sho">
+      <a href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><i style="background:#25d366">W</i>${t("shWa")}</a>
+      <a href="https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}" target="_blank" rel="noopener"><i style="background:#229ed9">T</i>${t("shTg")}</a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener"><i style="background:#1877f2">f</i>${t("shFb")}</a>
+      <button type="button" id="shCopy"><i style="background:var(--brand)">⧉</i>${t("shCopy")}</button>
+    </div>
+    <div class="shq"><img src="${qr.createDataURL(5,2)}" alt="QR"><small>${t("shScan")}</small><code>${esc(url)}</code></div>
+  </div>`;
+  $("#shCopy").onclick = ()=>copyText(msg).then(()=>toast(t("shCopied")));
+  show("#shm");
+}
+document.addEventListener("click", e=>{ if(e.target.closest("[data-share]")) shareShop(); });
 
 /* ---------- product modal ---------- */
 let cur = null;
