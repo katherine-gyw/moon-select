@@ -10,6 +10,7 @@
  * 顾客没付款就离开的「待付款」行会留着，方便你查；可以直接删掉或改成「已释放」。
  *
  * 「产品总表」：商品资料（名称、分类、网站售价、重量、Shopee 规格 ID）。改售价、重量后网站自动更新
+ * 「进货记录」：所有进货花费。选商品、填数量和单价，总花费自动算；勾选「已入库」后数量自动加进库存
  * 「库存」：所有库存数量的唯一记录：
  *  - 第一次用：表格菜单「明月优选 → 同步商品列表到产品总表和库存表」，自动列出网站所有商品和规格
  *  - 网站实时读取这里的数量和重量（按总重量算运费）；顾客付款后自动扣减，订单改成「取消」自动加回
@@ -71,6 +72,62 @@ function simpleSheet_(name, headers, textCols) {
 const productSheet_ = () => simpleSheet_(PRODUCT_SHEET, PRODUCT_HEADERS, [PC.id, PC.variant, PC.model]);
 const stockSheet_ = () => simpleSheet_(STOCK_SHEET, STOCK_HEADERS, [SC.id, SC.variant]);
 const logSheet_ = () => simpleSheet_(LOG_SHEET, LOG_HEADERS, [1, 2]);
+
+// ---------- 进货记录：所有进货花费 ----------
+const PURCHASE_SHEET = '进货记录';
+const PURCHASE_HEADERS = ['日期', '商品（下拉选择，杂费可留空）', '商品ID', '规格', '数量', '单价', '币种', '汇率（留空=当天汇率）',
+  '商品金额(S$)', '运费/杂费(S$)', '总花费(S$)', '采购渠道', '备注', '已入库', '入库标记'];
+const PU = { date: 0, prod: 1, id: 2, variant: 3, qty: 4, price: 5, cur: 6, rate: 7, amt: 8, extra: 9, total: 10, from: 11, note: 12, inb: 13, flag: 14 };
+
+function purchaseSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(PURCHASE_SHEET);
+  if (sh) return sh;
+  sh = ss.insertSheet(PURCHASE_SHEET);
+  sh.appendRow(PURCHASE_HEADERS);
+  sh.setFrozenRows(1);
+  sh.getRange(1, 1, 1, PURCHASE_HEADERS.length).setFontWeight('bold');
+  const n = sh.getMaxRows() - 1, col = c => sh.getRange(2, c + 1, n, 1);
+  col(PU.date).setNumberFormat('yyyy-mm-dd');
+  col(PU.id).setNumberFormat('@');
+  col(PU.cur).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['RMB', 'SGD'], true).build());
+  col(PU.inb).insertCheckboxes();
+  // 自动计算：商品金额 = 数量 × 单价 × 汇率（SGD 不换算；币种留空按 RMB；汇率留空用当天 RMB→SGD 汇率）
+  sh.getRange(2, PU.amt + 1).setFormula('=ARRAYFORMULA(IF(E2:E="","",ROUND(E2:E*F2:F*IF(G2:G="SGD",1,IF(H2:H="",GOOGLEFINANCE("CURRENCY:CNYSGD"),H2:H)),2)))');
+  sh.getRange(2, PU.total + 1).setFormula('=ARRAYFORMULA(IF((E2:E="")*(J2:J=""),"",IF(I2:I="",0,I2:I)+IF(J2:J="",0,J2:J)))');
+  col(PU.amt).setNumberFormat('0.00'); col(PU.extra).setNumberFormat('0.00'); col(PU.total).setNumberFormat('0.00');
+  sh.hideColumns(PU.flag + 1);
+  refreshPurchaseList_(sh);
+  return sh;
+}
+
+// 进货表「商品」列的下拉选项：商品名称 [规格]
+const prodLabel_ = p => String(p.name).slice(0, 60) + ' [' + p.variant + ']';
+function refreshPurchaseList_(sh) {
+  sh = sh || purchaseSheet_();
+  const pm = productMap_(), list = Object.keys(pm).map(k => prodLabel_(pm[k]));
+  if (!list.length) return;
+  sh.getRange(2, PU.prod + 1, sh.getMaxRows() - 1, 1)
+    .setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(list, true).setAllowInvalid(true).build());
+}
+
+// 进货表被编辑时：选了商品 → 自动填商品ID和规格；勾选「已入库」→ 数量加进库存（取消勾选则扣回）
+function purchaseEdit_(sh, row, col) {
+  const v = sh.getRange(row, 1, 1, PURCHASE_HEADERS.length).getValues()[0];
+  if (col === PU.prod + 1) {
+    const pm = productMap_(), hit = Object.keys(pm).map(k => pm[k]).find(p => prodLabel_(p) === String(v[PU.prod]));
+    sh.getRange(row, PU.id + 1, 1, 2).setValues([[hit ? hit.id : '', hit ? hit.variant : '']]);
+    if (!v[PU.date]) sh.getRange(row, PU.date + 1).setValue(new Date());
+    return;
+  }
+  if (col !== PU.inb + 1) return;
+  const ticked = v[PU.inb] === true, done = v[PU.flag] === 'Y';
+  const line = [{ id: String(v[PU.id]), variant: String(v[PU.variant]), qty: Math.floor(Number(v[PU.qty]) || 0) }];
+  if (!line[0].id || line[0].qty <= 0) return;
+  const when = Utilities.formatDate(v[PU.date] instanceof Date ? v[PU.date] : new Date(), 'Asia/Singapore', 'yyyy-MM-dd');
+  if (ticked && !done) { adjust_(line, +1, '进货入库 ' + when); sh.getRange(row, PU.flag + 1).setValue('Y'); }
+  if (!ticked && done) { adjust_(line, -1, '撤销进货入库 ' + when); sh.getRange(row, PU.flag + 1).setValue(''); }
+}
 const key_ = (id, variant) => String(id).trim() + '|' + String(variant).trim();
 
 function rows_() { return sheet_().getDataRange().getValues(); }
@@ -272,6 +329,7 @@ function adjust_(lines, sign, reason, fromShopee) {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('明月优选')
     .addItem('同步商品列表到产品总表和库存表', 'syncProducts')
+    .addItem('打开 / 更新进货记录表', 'setupPurchases')
     .addSeparator()
     .addItem('Shopee ① 填写开发者信息', 'shopeeSetup')
     .addItem('Shopee ② 授权连接店铺', 'shopeeConnect')
@@ -296,6 +354,7 @@ function syncProducts() {
   }));
   if (addP.length) psh.getRange(psh.getLastRow() + 1, 1, addP.length, PRODUCT_HEADERS.length).setValues(addP);
   if (addS.length) ssh.getRange(ssh.getLastRow() + 1, 1, addS.length, STOCK_HEADERS.length).setValues(addS);
+  refreshPurchaseList_();
   const msg = (addP.length || addS.length)
     ? '产品总表新增 ' + addP.length + ' 个规格，库存表新增 ' + addS.length + ' 个规格。\n请在「产品总表」填写每个规格的「重量(kg)」（网站按总重量算运费），并在「库存」表按实际库存核对数量。'
     : '产品总表和库存表都已是最新，没有新商品。';
@@ -305,6 +364,12 @@ function syncProducts() {
 // 你在表格里手动修改时：
 //  - 订单状态改成「取消」→ 自动加回库存；从「取消」改回 → 重新扣减
 //  - 改「库存数量」→ 记到库存记录，并标记待推送 Shopee
+function setupPurchases() {
+  const sh = purchaseSheet_();
+  refreshPurchaseList_(sh);
+  SpreadsheetApp.getActiveSpreadsheet().setActiveSheet(sh);
+}
+
 function onEdit(e) {
   const r = e.range, sh = r.getSheet(), name = sh.getName();
   if (r.getNumRows() !== 1 || r.getNumColumns() !== 1 || r.getRow() < 2) return;
@@ -322,6 +387,7 @@ function onEdit(e) {
         adjust_(lines, -1, '订单恢复 ' + no); flag.setValue('Y');
       }
     }
+    if (name === PURCHASE_SHEET) purchaseEdit_(sh, r.getRow(), r.getColumn());
     if (name === STOCK_SHEET && r.getColumn() === SC.qty + 1) {
       const row = r.getRow(), v = sh.getRange(row, 1, 1, STOCK_HEADERS.length).getValues()[0];
       const nv = Number(e.value) || 0, ov = Number(e.oldValue) || 0;
