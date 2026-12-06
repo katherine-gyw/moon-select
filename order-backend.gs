@@ -21,7 +21,7 @@
  */
 
 const SHEET_NAME = '订单';          // 所有订单（网站 + Shopee），「来源」列区分
-const NOTIFY_EMAIL = 'sams.choice.sg@gmail.com';   // 新订单通知发到这个邮箱（多个用逗号隔开）
+const NOTIFY_EMAIL = 'moon.select.sg@gmail.com';   // 新订单通知发到这个邮箱（多个用逗号隔开）
 const PRODUCT_SHEET = '产品总表';   // 只放商品资料：名称、分类、网站售价、重量、Shopee 规格 ID
 const STOCK_SHEET = '库存';         // 只放库存数量
 const LOG_SHEET = '库存记录';
