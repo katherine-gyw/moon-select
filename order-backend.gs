@@ -8,12 +8,25 @@
  *     送到后改成「已送达」；没收到钱 / 顾客取消 → 改成「取消」
  *
  * 顾客没付款就离开的「待付款」行会留着，方便你查；可以直接删掉或改成「已释放」。
+ *
+ * 库存（「库存」工作表 = 所有库存数量的唯一记录）：
+ *  - 第一次用：表格菜单「明月优选 → 同步商品列表到库存表」，自动列出网站所有商品和规格
+ *  - 网站实时读取这里的数量；顾客付款后自动扣减，订单改成「取消」自动加回
+ *  - Shopee 卖出 / 补货时，直接改「库存数量」这一格，改动会自动记到「库存记录」
+ *  - 没列在库存表里的商品不限库存
  */
 
 const SHEET_NAME = '订单';
 const NOTIFY_EMAIL = 'sams.choice.sg@gmail.com';   // 新订单通知发到这个邮箱（多个用逗号隔开）
+const STOCK_SHEET = '库存';
+const LOG_SHEET = '库存记录';
+const SHOP_URL = 'https://katherine-gyw.github.io/moon-select/';
+const HOLD_MINUTES = 30;   // 付款页有效时间：这段时间内商品为顾客预留
 const HEADERS = ['下单时间', '订单号', '状态', '付款备注', '应付总计', '姓名', '电话', '取货方式', '地址',
-  '确认方式', 'WhatsApp', '邮箱', '商品', '商品合计', '运费', '备注', '付款时间'];
+  '确认方式', 'WhatsApp', '邮箱', '商品', '商品合计', '运费', '备注', '付款时间', '明细', '库存已扣'];
+const STOCK_HEADERS = ['商品ID', '规格', '商品名称', '库存数量', '更新时间'];
+const LOG_HEADERS = ['时间', '商品ID', '规格', '商品名称', '变动', '变动后', '原因'];
+const SC = { id: 0, variant: 1, name: 2, qty: 3, time: 4 };
 const C = Object.fromEntries(HEADERS.map((h, i) => [h, i]));
 const TEXT_COLS = ['订单号', '付款备注', '电话', 'WhatsApp'];
 
@@ -29,9 +42,27 @@ function sheet_() {
     const rule = SpreadsheetApp.newDataValidation()
       .requireValueInList(['待付款', '待核实', '已确认', '已送达', '取消', '已释放'], true).build();
     sh.getRange(2, C['状态'] + 1, sh.getMaxRows() - 1, 1).setDataValidation(rule);
+  } else if (sh.getLastColumn() < HEADERS.length) {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');   // 旧表补上新列
   }
   return sh;
 }
+
+function simpleSheet_(name, headers, textCols) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(headers);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+    (textCols || []).forEach(c => sh.getRange(1, c + 1, sh.getMaxRows(), 1).setNumberFormat('@'));
+  }
+  return sh;
+}
+const stockSheet_ = () => simpleSheet_(STOCK_SHEET, STOCK_HEADERS, [SC.id, SC.variant]);
+const logSheet_ = () => simpleSheet_(LOG_SHEET, LOG_HEADERS, [1, 2]);
+const key_ = (id, variant) => String(id).trim() + '|' + String(variant).trim();
 
 function rows_() { return sheet_().getDataRange().getValues(); }
 
@@ -39,7 +70,8 @@ function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action === 'stock') return json_({ ok: true, stock: available_() });
   return json_({ ok: true });
 }
 
@@ -66,6 +98,11 @@ function findRef_(v, ref) {
 function hold_(o) {
   const s = x => String(x == null ? '' : x).slice(0, 2000);
   if (!/^[A-Z0-9]{6}$/.test(o.ref || '')) return { ok: false, reason: 'bad_ref' };
+  const lines = cleanLines_(o.lines);
+  const avail = available_(), want = {};
+  lines.forEach(l => { const k = key_(l.id, l.variant); want[k] = (want[k] || 0) + l.qty; });
+  const short = Object.keys(want).filter(k => k in avail && avail[k] < want[k]);
+  if (short.length) return { ok: false, reason: 'stock', stock: avail };
   const row = new Array(HEADERS.length).fill('');
   row[C['下单时间']] = new Date();
   row[C['状态']] = '待付款';
@@ -82,6 +119,7 @@ function hold_(o) {
   row[C['商品合计']] = Number(o.subtotal) || 0;
   row[C['运费']] = Number(o.fee) || 0;
   row[C['备注']] = s(o.note);
+  row[C['明细']] = JSON.stringify(lines);
   sheet_().appendRow(row);
   return { ok: true };
 }
@@ -97,12 +135,17 @@ function confirm_(o) {
   sh.getRange(i + 1, C['状态'] + 1).setValue('待核实');
   sh.getRange(i + 1, C['付款时间'] + 1).setValue(new Date());
   r[C['订单号']] = orderNo;
-  try { notify_(r, sh.getParent().getUrl()); } catch (err) { console.error('notify failed', err); }  // 邮件失败不影响下单
+  let warn = [];
+  try {
+    warn = adjust_(parseLines_(r[C['明细']]), -1, '网站订单 ' + orderNo);
+    sh.getRange(i + 1, C['库存已扣'] + 1).setValue('Y');
+  } catch (err) { console.error('stock failed', err); }
+  try { notify_(r, sh.getParent().getUrl(), warn); } catch (err) { console.error('notify failed', err); }  // 邮件失败不影响下单
   return { ok: true, orderNo: orderNo };
 }
 
 // 新订单邮件通知
-function notify_(r, sheetUrl) {
+function notify_(r, sheetUrl, warn) {
   const get = k => String(r[C[k]] == null ? '' : r[C[k]]).trim();
   const money = k => 'S$' + (Number(r[C[k]]) || 0).toFixed(2);
   const fee = Number(r[C['运费']]) || 0;
@@ -110,6 +153,7 @@ function notify_(r, sheetUrl) {
   const lines = [
     '订单号：' + get('订单号'),
     '状态：待核实（请在银行 App 核对到账）',
+    (warn && warn.length) ? '\n⚠ 库存不足（扣减后为负数，请核实是否有货）：' + warn.join('；') : null,
     '',
     '应付总计：' + money('应付总计') + '（商品 ' + money('商品合计') + ' + 运费 ' + (fee ? money('运费') : '免运费') + '）',
     'PayNow 付款备注：' + get('付款备注'),
@@ -140,7 +184,106 @@ function release_(o) {
   return { ok: true };
 }
 
-// 订单号：SC + 年月日 + 当天序号，例如 MC261201-003
+// ---------- 库存 ----------
+function cleanLines_(a) {
+  return (Array.isArray(a) ? a : []).slice(0, 100).map(l => ({
+    id: String(l && l.id || '').slice(0, 40), variant: String(l && l.variant || '').slice(0, 200),
+    qty: Math.max(0, Math.floor(Number(l && l.qty) || 0)),
+  })).filter(l => l.id && l.qty > 0);
+}
+function parseLines_(x) { try { return cleanLines_(JSON.parse(x || '[]')); } catch (e) { return []; } }
+
+// 库存表：{ key: { row, qty, name } }
+function stockMap_() {
+  const v = stockSheet_().getDataRange().getValues(), m = {};
+  for (let i = 1; i < v.length; i++) {
+    if (!String(v[i][SC.id]).trim()) continue;
+    m[key_(v[i][SC.id], v[i][SC.variant])] = { row: i + 1, qty: Number(v[i][SC.qty]) || 0, name: v[i][SC.name],
+      id: String(v[i][SC.id]).trim(), variant: String(v[i][SC.variant]).trim() };
+  }
+  return m;
+}
+
+// 可卖数量 = 库存数量 − 正在付款页（未超时）的预留
+function available_() {
+  const m = stockMap_(), out = {};
+  Object.keys(m).forEach(k => out[k] = m[k].qty);
+  const v = rows_(), cutoff = Date.now() - HOLD_MINUTES * 60000;
+  for (let i = 1; i < v.length; i++) {
+    if (String(v[i][C['状态']]) !== '待付款') continue;
+    const t = v[i][C['下单时间']];
+    if (!(t instanceof Date) || t.getTime() < cutoff) continue;
+    parseLines_(v[i][C['明细']]).forEach(l => { const k = key_(l.id, l.variant); if (k in out) out[k] -= l.qty; });
+  }
+  Object.keys(out).forEach(k => out[k] = Math.max(0, out[k]));
+  return out;
+}
+
+// 按订单明细加 / 减库存，写入库存记录；返回扣成负数的商品
+function adjust_(lines, sign, reason) {
+  if (!lines.length) return [];
+  const sh = stockSheet_(), m = stockMap_(), log = [], warn = [], now = new Date();
+  lines.forEach(l => {
+    const s = m[key_(l.id, l.variant)];
+    if (!s) return;                        // 没列入库存表 = 不限库存
+    s.qty += sign * l.qty;
+    sh.getRange(s.row, SC.qty + 1, 1, 2).setValues([[s.qty, now]]);
+    log.push([now, s.id, s.variant, s.name, sign * l.qty, s.qty, reason]);
+    if (s.qty < 0) warn.push(s.name + ' [' + s.variant + '] ' + s.qty);
+  });
+  if (log.length) { const lg = logSheet_(); lg.getRange(lg.getLastRow() + 1, 1, log.length, LOG_HEADERS.length).setValues(log); }
+  return warn;
+}
+
+// 表格菜单
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('明月优选').addItem('同步商品列表到库存表', 'syncProducts').addToUi();
+}
+
+// 从网站读取所有商品和规格，把库存表里没有的加进去（已有的不改动）
+function syncProducts() {
+  const txt = UrlFetchApp.fetch(SHOP_URL + 'products.js?t=' + Date.now()).getContentText();
+  const list = JSON.parse(txt.slice(txt.indexOf('['), txt.lastIndexOf(']') + 1));
+  const sh = stockSheet_(), m = stockMap_(), now = new Date(), add = [];
+  list.forEach(p => (p.v || []).forEach(v => {
+    if (!(key_(p.id, v.n) in m)) add.push([String(p.id), v.n, p.name, Number(v.s) || 0, now]);
+  }));
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, STOCK_HEADERS.length).setValues(add);
+  const msg = add.length ? '已添加 ' + add.length + ' 个规格。数量是 Shopee 上的旧数据，请按实际库存核对修改。' : '库存表已是最新，没有新商品。';
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { console.log(msg); }
+}
+
+// 你在表格里手动修改时：
+//  - 订单状态改成「取消」→ 自动加回库存；从「取消」改回 → 重新扣减
+//  - 改「库存数量」→ 记到库存记录（Shopee 售出、补货等）
+function onEdit(e) {
+  const r = e.range, sh = r.getSheet(), name = sh.getName();
+  if (r.getNumRows() !== 1 || r.getNumColumns() !== 1 || r.getRow() < 2) return;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    if (name === SHEET_NAME && r.getColumn() === C['状态'] + 1) {
+      const row = r.getRow(), flag = sh.getRange(row, C['库存已扣'] + 1);
+      const no = sh.getRange(row, C['订单号'] + 1).getValue();
+      const lines = parseLines_(sh.getRange(row, C['明细'] + 1).getValue());
+      if (e.value === '取消' && flag.getValue() === 'Y') {
+        adjust_(lines, +1, '订单取消 ' + no); flag.setValue('');
+      } else if (['待核实', '已确认', '已送达'].indexOf(e.value) >= 0 && no && flag.getValue() !== 'Y') {
+        adjust_(lines, -1, '订单恢复 ' + no); flag.setValue('Y');
+      }
+    }
+    if (name === STOCK_SHEET && r.getColumn() === SC.qty + 1) {
+      const row = r.getRow(), v = sh.getRange(row, 1, 1, STOCK_HEADERS.length).getValues()[0];
+      const nv = Number(e.value) || 0, ov = Number(e.oldValue) || 0;
+      sh.getRange(row, SC.time + 1).setValue(new Date());
+      logSheet_().appendRow([new Date(), v[SC.id], v[SC.variant], v[SC.name], nv - ov, nv, '手动修改']);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// 订单号：MC + 年月日 + 当天序号，例如 MC261201-003
 function nextOrderNo_(v) {
   const day = Utilities.formatDate(new Date(), 'Asia/Singapore', 'yyMMdd');
   const prefix = 'MC' + day + '-';
