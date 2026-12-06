@@ -354,6 +354,30 @@ html[lang=en] .sin p{letter-spacing:.3px}
 .fshare{background:none;border:1px solid rgba(239,195,92,.5);color:var(--gold-lt);padding:10px 26px;font-size:12.5px;letter-spacing:3px;margin:0 0 22px;cursor:pointer}
 .fshare:hover{background:rgba(239,195,92,.12)}
 .shm{left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);border-radius:2px}
+/* ---- 客服 ---- */
+.cs-fab{position:fixed;right:22px;bottom:22px;z-index:30;display:flex;align-items:center;gap:8px;background:var(--dark);color:var(--gold-lt);border:1px solid rgba(239,195,92,.55);border-radius:999px;padding:12px 18px 12px 14px;font-size:13.5px;letter-spacing:2px;cursor:pointer;box-shadow:0 10px 28px rgba(17,22,56,.35);transition:transform .2s,box-shadow .2s}
+.cs-fab:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(17,22,56,.45)}
+.cs-fab svg{width:22px;height:22px;flex:none}
+.cs-fab .dot{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#3ccf6e;box-shadow:0 0 0 2px var(--dark)}
+.cs{padding:20px 22px calc(24px + env(safe-area-inset-bottom));overflow:auto}
+.cs .hi{margin:0 0 14px;color:var(--ink2);font-size:13.5px;line-height:1.7}
+.cs .btns{display:grid;gap:10px;margin-bottom:20px}
+.cs .btns a{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;padding:13px;font-size:14px;letter-spacing:2px;border-radius:2px}
+.cs .btns .w{background:#25d366;color:#fff}
+.cs .btns .e{border:1px solid var(--ink);color:var(--ink)}
+.cs .btns .e{flex-direction:column;gap:3px}
+.cs .btns .e small{font-size:12px;letter-spacing:.3px;color:var(--muted)}
+.cs .btns svg{width:18px;height:18px}
+.cs h4{margin:0 0 8px;font-family:var(--serif);font-size:15px;letter-spacing:3px;color:var(--ink)}
+.cs details{border-top:1px solid var(--line);padding:11px 2px}
+.cs details:last-child{border-bottom:1px solid var(--line)}
+.cs summary{cursor:pointer;font-size:13.5px;color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.cs summary::-webkit-details-marker{display:none}
+.cs summary::after{content:"+";color:var(--gold);font-size:16px;line-height:1}
+.cs details[open] summary::after{content:"−"}
+.cs details p{margin:8px 0 2px;font-size:13px;color:var(--ink2);line-height:1.7}
+.askp{font-size:12.5px;color:var(--muted);margin:0}
+.askp a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .shw{padding:22px 24px 26px;display:flex;flex-direction:column;gap:22px}
 .sho{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .sho a,.sho button{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--ink2);font-size:12px;background:none;border:0;padding:6px 0;cursor:pointer;font:inherit;font-size:12px}
@@ -428,6 +452,9 @@ html[lang=en] .shopee{letter-spacing:1.5px}
   .share-btn{padding:6px 2px}
   .share-btn .lbl{display:none}
   .shm{left:0;right:0;bottom:0;top:auto;transform:none;width:100%}
+  .cs-fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom));padding:13px}
+  .cs-fab span{display:none}
+  .cs-fab .dot{top:4px;right:4px}
   .hs-t{font-size:11px;letter-spacing:1.5px;margin-bottom:8px}
   .hs-n div{padding:0 18px}
   .hs-n b{font-size:26px}
@@ -600,6 +627,13 @@ html[lang=en] .shopee{letter-spacing:1.5px}
   <div class="mbody" id="shBody"></div>
 </div>
 
+<!-- 客服 -->
+<button class="cs-fab" id="csBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 1 3.3 6.5L4 19.5l1-3.2A8 8 0 0 1 4 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.4"/></svg><span data-i18n="csBtn"></span><i class="dot"></i></button>
+<div class="modal shm" id="csm" role="dialog" aria-modal="true">
+  <div class="mhead"><h3 data-i18n="csTitle"></h3><button class="x" data-close>×</button></div>
+  <div class="mbody cs" id="csBody"></div>
+</div>
+
 <!-- cart / checkout drawer -->
 <div class="modal drawer" id="drawer" role="dialog" aria-modal="true">
   <div class="mhead"><h3 id="dTitle">购物车</h3><button class="x" data-close>×</button></div>
@@ -700,6 +734,14 @@ zh: {
   allProducts:"全部商品", inStockOnly:"只看有货", sortDefault:"推荐排序", sortNew:"最新上架", sortPa:"价格 低→高", sortPd:"价格 高→低", details:"商品详情",
   cat_all:"全部", cat_meat:"肉脯卤味", cat_fruitnut:"果干坚果", cat_snack:"饼干零食", cat_drink:"饮品", cat_ready:"速食即食", cat_pantry:"粮油调味",
   count:n=>`共 ${n} 件商品`, soldOut:"售罄", onlyLeft:n=>`仅剩 ${n}`, nOpts:n=>`${n} 种规格`, from:" 起", noResults:"没有找到相关商品",
+  csBtn:"客服", csTitle:"联系我们", csHi:"有任何问题都可以问我们：商品、送货、付款、订单修改……通常几小时内回复。", csWa:"WhatsApp 咨询", csEmail:"发送 Email", csFaq:"常见问题", csGreet:"你好，明月优选！我想咨询：", askP:"对这个商品有疑问？", askLink:"问客服", askGreet:n=>`你好，我想咨询这个商品：${n}`,
+  faq:()=>[
+    ["运费怎么算？", `订单满 S$${CONFIG.delivery.freeOver} 免运费，未满收 S$${CONFIG.delivery.fee.toFixed(2)}。${CONFIG.allowPickup?"也可以选择自取，免运费。":""}`],
+    ["多久能送到？", `通常 ${L(CONFIG.delivery.eta)}送货上门，具体时间我们会在确认订单时和你约定。`],
+    ["怎么付款？", "使用 PayNow 付款。下单后页面会显示二维码、金额和付款备注，用银行 App 扫码即可。"],
+    ["是正品吗？", "全部正品，请放心购买。"],
+    ["下单后想修改或取消？", "请尽快通过 WhatsApp 或 Email 联系我们，并告诉我们订单号。"],
+  ],
   spec:"规格", qty:"数量", stock:n=>`库存 ${n}`, inStockTxt:"有货", lowStock:"库存紧张", stockShort:"部分商品库存刚刚变动，购物车已更新，请确认后再下单", inCartN:n=>`（购物车已有 ${n}）`, tempSoldOut:"暂时售罄", maxReached:"已达库存上限",
   addToCart:p=>`加入购物车 · ${p}`, restock:"想要补货？WhatsApp 或 Email 联系我们登记。", desc:"商品描述", added:"已加入购物车 ✓",
   freeOk:p=>`✓ 已满 ${p}，免费送货上门`, freeLeft:(l,f)=>`再买 <b>${l}</b> 即可免运费（运费 ${f}）`,
@@ -736,6 +778,14 @@ en: {
   allProducts:"All Products", inStockOnly:"In stock only", sortDefault:"Featured", sortNew:"Newest", sortPa:"Price: low → high", sortPd:"Price: high → low", details:"Product Details",
   cat_all:"All", cat_meat:"Jerky & Deli", cat_fruitnut:"Dried Fruit & Nuts", cat_snack:"Biscuits & Snacks", cat_drink:"Drinks", cat_ready:"Ready to Eat", cat_pantry:"Pantry",
   count:n=>`${n} products`, soldOut:"Sold out", onlyLeft:n=>`Only ${n} left`, nOpts:n=>`${n} options`, from:" from", noResults:"No matching products",
+  csBtn:"Help", csTitle:"Contact Us", csHi:"Questions about products, delivery, payment or changing an order? Message us anytime. We usually reply within a few hours.", csWa:"Chat on WhatsApp", csEmail:"Send an email", csFaq:"FAQ", csGreet:"Hi Moon Select, I have a question: ", askP:"Questions about this product?", askLink:"Ask us", askGreet:n=>`Hi, I have a question about this product: ${n}`,
+  faq:()=>[
+    ["How much is delivery?", `Free for orders over S$${CONFIG.delivery.freeOver}, otherwise S$${CONFIG.delivery.fee.toFixed(2)}.${CONFIG.allowPickup?" Self pickup is also available for free.":""}`],
+    ["How long does delivery take?", `Usually ${L(CONFIG.delivery.eta)}. We'll arrange the exact time with you when we confirm your order.`],
+    ["How do I pay?", "By PayNow. After you place the order you'll see a QR code with the amount and payment reference. Just scan it with your banking app."],
+    ["Are the products authentic?", "Yes, every item is 100% authentic."],
+    ["Need to change or cancel an order?", "Contact us on WhatsApp or by email as soon as possible with your order number."],
+  ],
   spec:"Option", qty:"Quantity", stock:n=>`${n} in stock`, inStockTxt:"In stock", lowStock:"Low stock", stockShort:"Some items just changed in stock. Your cart has been updated, please check before ordering.", inCartN:n=>` (${n} in cart)`, tempSoldOut:"Sold out", maxReached:"Max stock in cart",
   addToCart:p=>`Add to cart · ${p}`, restock:"Want a restock? Contact us on WhatsApp or by email.", desc:"Description", added:"Added to cart ✓",
   freeOk:p=>`✓ Over ${p} — free delivery`, freeLeft:(l,f)=>`Add <b>${l}</b> more for free delivery (delivery fee ${f})`,
@@ -915,7 +965,7 @@ $("#grid").onclick = e=>{ const c=e.target.closest(".card"); if(c) openProduct(c
 
 /* ---------- overlay helpers ---------- */
 function show(id){ $("#ov").classList.add("show"); $(id).classList.add("show"); document.body.style.overflow="hidden"; }
-function hideAll(){ ["#ov","#pm","#drawer","#shm"].forEach(s=>$(s).classList.remove("show")); document.body.style.overflow=""; }
+function hideAll(){ ["#ov","#pm","#drawer","#shm","#csm"].forEach(s=>$(s).classList.remove("show")); document.body.style.overflow=""; }
 $("#ov").onclick = hideAll;
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=hideAll);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") hideAll(); });
@@ -946,6 +996,19 @@ async function shareShop(){
   show("#shm");
 }
 document.addEventListener("click", e=>{ if(e.target.closest("[data-share]")) shareShop(); });
+
+/* ---------- 客服 ---------- */
+const waLink = msg => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
+const WA_ICON = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg>`;
+function openCS(){
+  $("#csBody").innerHTML = `<p class="hi">${t("csHi")}</p>
+    <div class="btns"><a class="w" href="${waLink(t("csGreet"))}" target="_blank" rel="noopener">${WA_ICON}${t("csWa")}</a>
+    <a class="e" href="mailto:${esc(CONFIG.email)}?subject=${encodeURIComponent(CONFIG.shopName+" · "+t("csTitle"))}">${t("csEmail")}<small>${esc(CONFIG.email)}</small></a></div>
+    <h4>${t("csFaq")}</h4>
+    ${t("faq").map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}`;
+  show("#csm");
+}
+$("#csBtn").onclick = openCS;
 
 /* ---------- stock ---------- */
 const stTxt = s => s<=0 ? t("soldOut") : s<=CONFIG.lowStockAt ? t("lowStock") : t("inStockTxt");
@@ -993,6 +1056,7 @@ function renderProduct(){
       </div>
       <button class="btn" id="addBtn" ${avail<=0?"disabled":""}>${v.s<=0?t("tempSoldOut"):avail<=0?t("maxReached"):t("addToCart",money(v.p*q))}</button>
       ${!p.inStock?`<p class="note" style="margin:0">${t("restock")}</p>`:""}
+      <p class="askp">${t("askP")} <a href="${waLink(t("askGreet",p.name))}" target="_blank" rel="noopener">${t("askLink")} →</a></p>
       <div><div class="lbl2">${t("desc")}</div><div class="desc">${esc(p.desc)}</div></div>
     </div></div>`;
 }
