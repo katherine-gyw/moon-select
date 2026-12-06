@@ -640,8 +640,8 @@ const CONFIG = {
   shareText: { zh: "明月优选 Moon Select · 全部正品，以最优惠的价格买到中国高品质好物，Shopee 4.9+ 高分店铺，新加坡送货上门 👉",
                en: "Moon Select · 100% authentic, China's finest products at the best prices, 4.9+ rated on Shopee, delivered in Singapore 👉" },
   slogan:   { zh: "一湾明月照南洋，添乐千万家", en: "Moonlight over Nanyang, joy to every home" },
-  announce: { zh: "满 S$68 免费送货上门 · 通常 2–3 天送达",
-              en: "Free delivery over S$68 · Usually delivered in 2–3 days" },
+  announce: { zh: "满 S$88 免费送货上门 · 通常 2–3 天送达",
+              en: "Free delivery over S$88 · Usually delivered in 2–3 days" },
   eyebrow:  { zh: "国货甄选 · Curated Snacks from China", en: "Curated Snacks from China" },
   tagline:  { zh: "一湾明月照南洋<br>添乐千万家", en: "Moonlight over Nanyang,<br>joy to every home." },
   // 品牌理念（首页商品下方）
@@ -662,10 +662,14 @@ const CONFIG = {
   // 订单后台（Google 表格）地址，部署后填进来；留空则订单只通过 WhatsApp / Email 发给你
   orderApi:   "",
   delivery: {
-    fee:        5.80,      // 运费
-    freeOver:   68,        // 满多少免运费
+    freeOver:   88,        // 满多少免运费
+    // 按总重量收运费：[重量上限(kg，不含), 运费]
+    tiers: [[2, 2.60], [5, 2.60], [10, 4.70], [20, 8.20], [30, 12.60]],
+    perExtra10kg: 4.20,    // 30kg 以上：每多 10kg（不足 10kg 按 10kg）加收
+    defaultKg:  1,         // 产品总表里还没填重量的商品，每件按这个重量算
     eta: { zh: "2–3 天", en: "2–3 days" },   // 通常几天送达
   },
+
   paynow: {
     type: "mobile",            // "mobile" = 手机号 PayNow；"uen" = 公司 UEN
     id:   "+6585880248",       // ← 你的 PayNow 手机号（带 +65）或 UEN
@@ -723,7 +727,7 @@ zh: {
   cartEmpty:"购物车是空的", browse:"去逛逛", remove:"删除", subtotal:"商品合计", checkout:"去结算", etaHint:e=>`通常 ${e}送货上门，具体时间我们会与你约定。`,
  
  
-  shipFee:"运费", freePickup:"自取免运费", free:"免运费", grandTotal:"应付总计", payBtn:p=>`去付款 · ${p}`, payBtn0:"去付款",
+  shipFee:"运费", weighs:w=>`总重约 ${w}`, freePickup:"自取免运费", free:"免运费", grandTotal:"应付总计", payBtn:p=>`去付款 · ${p}`, payBtn0:"去付款",
   fillInfo:"填写订单信息", name:"姓名", phone:"手机号", phonePh:"例如 9123 4567", shipMethod:"取货方式", delivery:"送货上门", pickup:"自取",
   address:"收货地址", aPostal:"邮编", aPostalPh:"6 位数字", aBlk:"门牌号 / Blk", aBlkPh:"例如 123A", aStreet:"街道名称", aStreetPh:"例如 Tampines Street 11", aUnit:"单位号", aUnitPh:"例如 #05-12，有地住宅填 -",
   contactVia:"订单确认方式", yourWa:"你的 WhatsApp 号码", waPh:"例如 9123 4567", errWa:"请填写正确的 WhatsApp 号码", yourEmail:"你的邮箱", emailPh:"name@example.com", errEmail:"请填写正确的邮箱地址", notes:"备注", notesPh:"其他要求",
@@ -760,7 +764,7 @@ en: {
   cartEmpty:"Your cart is empty", browse:"Start shopping", remove:"Remove", subtotal:"Subtotal", checkout:"Checkout", etaHint:e=>`Usually delivered in ${e}. We'll arrange the exact time with you.`,
  
  
-  shipFee:"Delivery", freePickup:"Free (pickup)", free:"Free", grandTotal:"Total", payBtn:p=>`Pay · ${p}`, payBtn0:"Pay",
+  shipFee:"Delivery", weighs:w=>`approx. ${w}`, freePickup:"Free (pickup)", free:"Free", grandTotal:"Total", payBtn:p=>`Pay · ${p}`, payBtn0:"Pay",
   fillInfo:"Your Details", name:"Name", phone:"Phone", phonePh:"e.g. 9123 4567", shipMethod:"Delivery method", delivery:"Home delivery", pickup:"Self pickup",
   address:"Delivery address", aPostal:"Postal code", aPostalPh:"6 digits", aBlk:"Block / house no.", aBlkPh:"e.g. 123A", aStreet:"Street name", aStreetPh:"e.g. Tampines Street 11", aUnit:"Unit no.", aUnitPh:"e.g. #05-12 (landed: -)",
   contactVia:"Confirm my order by", yourWa:"Your WhatsApp number", waPh:"e.g. 9123 4567", errWa:"Please enter a valid WhatsApp number", yourEmail:"Your email", emailPh:"name@example.com", errEmail:"Please enter a valid email address", notes:"Notes", notesPh:"Anything else we should know",
@@ -976,6 +980,11 @@ function renderCS(){
 /* ---------- stock ---------- */
 const stTxt = s => s<=0 ? t("soldOut") : s<=CONFIG.lowStockAt ? t("lowStock") : t("inStockTxt");
 // 用 Google 表格「库存」里的实时数量覆盖商品数据
+function applyWeights(map){
+  if(!map) return;
+  P.forEach(p=>p.v.forEach(v=>{ const k=p.id+"|"+v.n; if(k in map && +map[k]>0) v.w=+map[k]; }));
+  if(view==="cart") renderCart(); renderTotals();
+}
 function applyStock(map){
   if(!map) return;
   P.forEach(p=>{ p.v.forEach(v=>{ const k=p.id+"|"+v.n; if(k in map) v.s=Math.max(0,Math.floor(+map[k]||0)); });
@@ -983,7 +992,7 @@ function applyStock(map){
   if(!pending){ cart.forEach(i=>i.q=Math.min(i.q, byId[i.id].v[i.vi].s)); cart=cart.filter(i=>i.q>0); save(); }
   renderGrid(); if(cur) renderProduct(); if(view==="cart") renderCart();
 }
-if(CONFIG.orderApi) fetch(CONFIG.orderApi+"?action=stock").then(r=>r.json()).then(j=>{ if(j.ok) applyStock(j.stock); }).catch(()=>{});
+if(CONFIG.orderApi) fetch(CONFIG.orderApi+"?action=stock").then(r=>r.json()).then(j=>{ if(j.ok){ applyWeights(j.weight); applyStock(j.stock); } }).catch(()=>{});
 
 /* ---------- product modal ---------- */
 let cur = null;
@@ -1038,11 +1047,20 @@ $("#pmBody").onclick = e=>{
 /* ---------- cart ---------- */
 const DL = CONFIG.delivery;
 const total = ()=>cart.reduce((a,i)=>a+byId[i.id].v[i.vi].p*i.q,0);
-const shipFee = (sub, ship)=> ship==="自取" ? 0 : (sub>=DL.freeOver ? 0 : DL.fee);
+// 购物车总重量（kg）：重量来自 Google 表格「产品总表」，没填的按 defaultKg
+const cartKg = ()=>cart.reduce((a,i)=>{ const w=byId[i.id].v[i.vi].w; return a+(w>0?w:DL.defaultKg)*i.q; },0);
+function feeByKg(kg){
+  for(const [max,fee] of DL.tiers) if(kg<max) return fee;
+  const [lastMax,lastFee] = DL.tiers[DL.tiers.length-1];
+  return +(lastFee + Math.ceil((kg-lastMax+1e-9)/10)*DL.perExtra10kg).toFixed(2);
+}
+const weightFee = ()=>feeByKg(cartKg());
+const shipFee = (sub, ship)=> ship==="自取" ? 0 : (sub>=DL.freeOver ? 0 : weightFee());
+const kgTxt = ()=>{ const k=cartKg(); return (k<10?k.toFixed(1):Math.round(k))+" kg"; };
 const shipName = ship => t(ship==="自取" ? "pickup" : "delivery");
 function freeShipBar(sub){
   const left = DL.freeOver - sub;
-  return `<div class="fs"><div class="msg ${left<=0?"ok":""}">${left<=0 ? t("freeOk",money(DL.freeOver)) : t("freeLeft",money(left),money(DL.fee))}</div>
+  return `<div class="fs"><div class="msg ${left<=0?"ok":""}">${left<=0 ? t("freeOk",money(DL.freeOver)) : t("freeLeft",money(left),money(weightFee()))}</div>
     <div class="track"><i style="width:${Math.min(100,sub/DL.freeOver*100)}%"></i></div></div>`;
 }
 $("#openCart").onclick = ()=>{ (pending && cart.length) ? renderPay() : renderCart(); show("#drawer"); };
@@ -1081,7 +1099,7 @@ function renderTotals(){
   const f=$("#cf"); if(!f) return;
   const sub=total(), fee=shipFee(sub, f.ship.value);
   $("#osTot").innerHTML = `<div><span>${t("subtotal")}</span><span>${money(sub)}</span></div>
-    <div><span>${t("shipFee")}</span><span class="${fee?"":"free"}">${fee?money(fee):(f.ship.value==="自取"?t("freePickup"):t("free"))}</span></div>
+    <div><span>${t("shipFee")}${f.ship.value==="自取"?"":` <small style="color:var(--muted)">(${t("weighs",kgTxt())})</small>`}</span><span class="${fee?"":"free"}">${fee?money(fee):(f.ship.value==="自取"?t("freePickup"):t("free"))}</span></div>
     <div class="tot"><span>${t("grandTotal")}</span><span>${money(sub+fee)}</span></div>`;
   const b=$("#submitOrder"); if(b&&!b.disabled) b.textContent=t("payBtn",money(sub+fee));
   $("#fsBox").innerHTML = f.ship.value==="自取" ? "" : freeShipBar(sub);

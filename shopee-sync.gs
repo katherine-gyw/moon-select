@@ -1,14 +1,14 @@
 /**
  * Shopee 库存自动同步（和 order-backend.gs 放在同一个 Apps Script 项目里）
  *
- * 「库存」表是唯一的总库存：
- *  - 网站卖出   → 库存表自动扣减 → 推送新数量到 Shopee
- *  - Shopee 卖出 → 每 5 分钟拉取 Shopee 新订单 → 库存表扣减（Shopee 自己已扣，不用再推）
- *  - Shopee 订单取消 → 库存表加回
+ * 「产品总表」是唯一的总库存：
+ *  - 网站卖出   → 产品总表自动扣减 → 推送新数量到 Shopee
+ *  - Shopee 卖出 → 每 5 分钟拉取 Shopee 新订单 → 产品总表扣减（Shopee 自己已扣，不用再推）
+ *  - Shopee 订单取消 → 产品总表加回
  *  - 你手动改库存数量（补货、盘点）→ 推送到 Shopee
  *
- * 注意：开启同步后，请只在「库存」表里改库存，不要在 Shopee 卖家中心直接改，
- *       否则会被库存表的数量覆盖。
+ * 注意：开启同步后，请只在「产品总表」里改库存，不要在 Shopee 卖家中心直接改，
+ *       否则会被产品总表的数量覆盖。
  *
  * 需要 Shopee Open Platform 开发者账号（open.shopee.com），拿到 Partner ID 和 Partner Key。
  */
@@ -79,7 +79,7 @@ function shopeeMatchModels() {
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) { console.log(msg); }
 }
 
-// 把库存表所有数量推送到 Shopee（第一次核对好库存后用）
+// 把产品总表所有数量推送到 Shopee（第一次核对好库存后用）
 function shopeePushAll() {
   const sh = stockSheet_(), n = sh.getLastRow() - 1;
   if (n > 0) sh.getRange(2, SC.dirty + 1, n, 1).setValue('Y');
@@ -93,7 +93,7 @@ function shopeeEnable() {
   shopeeDisable(true);
   ScriptApp.newTrigger('shopeeSync').timeBased().everyMinutes(5).create();
   log_('已开启自动同步（每 5 分钟）');
-  try { SpreadsheetApp.getUi().alert('已开启：每 5 分钟自动同步一次。\n从现在起的 Shopee 新订单会自动扣减库存表。'); } catch (e) {}
+  try { SpreadsheetApp.getUi().alert('已开启：每 5 分钟自动同步一次。\n从现在起的 Shopee 新订单会自动扣减产品总表。'); } catch (e) {}
 }
 
 function shopeeDisable(silent) {
@@ -157,7 +157,7 @@ function applyOrders_(orders) {
       if (s) lines.push({ id: s.id, variant: s.variant, qty: qty });
       else miss.push((it.item_name || it.item_id) + ' [' + (it.model_name || it.model_id) + '] ×' + qty);
     });
-    if (miss.length) log_('订单 ' + sn + ' 有商品不在库存表 / 没填规格 ID，未扣减：' + miss.join('；'));
+    if (miss.length) log_('订单 ' + sn + ' 有商品不在产品总表 / 没填规格 ID，未扣减：' + miss.join('；'));
     const row = seen[sn];
     if (!row) {
       const deduct = !cancelled && lines.length > 0;
