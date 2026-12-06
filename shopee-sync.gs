@@ -1,21 +1,22 @@
 /**
  * Shopee 库存自动同步（和 order-backend.gs 放在同一个 Apps Script 项目里）
  *
- * 「产品总表」是唯一的总库存：
- *  - 网站卖出   → 产品总表自动扣减 → 推送新数量到 Shopee
- *  - Shopee 卖出 → 每 5 分钟拉取 Shopee 新订单 → 产品总表扣减（Shopee 自己已扣，不用再推）
- *  - Shopee 订单取消 → 产品总表加回
+ * 「库存」表是唯一的总库存：
+ *  - 网站卖出   → 库存表自动扣减 → 推送新数量到 Shopee
+ *  - Shopee 卖出 → 每 5 分钟拉取 Shopee 新订单 → 写进「订单」表（来源 Shopee）→ 库存表扣减（Shopee 自己已扣，不用再推）
+ *  - Shopee 订单取消 → 库存表加回
  *  - 你手动改库存数量（补货、盘点）→ 推送到 Shopee
  *
- * 注意：开启同步后，请只在「产品总表」里改库存，不要在 Shopee 卖家中心直接改，
- *       否则会被产品总表的数量覆盖。
+ * 注意：开启同步后，请只在「库存」表里改库存，不要在 Shopee 卖家中心直接改，
+ *       否则会被库存表的数量覆盖。
  *
  * 需要 Shopee Open Platform 开发者账号（open.shopee.com），拿到 Partner ID 和 Partner Key。
  */
 
 const SHOPEE_HOST = 'https://partner.shopeemobile.com';
-const SHOPEE_ORDER_SHEET = 'Shopee订单';
-const SHOPEE_ORDER_HEADERS = ['订单号', '状态', '明细', '已扣库存', '首次同步', '最近更新'];
+// Shopee 订单状态 → 订单表里的状态
+const SHOPEE_STATUS = { UNPAID: '待付款', READY_TO_SHIP: '待发货', PROCESSED: '待发货', RETRY_SHIP: '待发货', IN_CANCEL: '待发货',
+  SHIPPED: '已发货', TO_CONFIRM_RECEIVE: '已发货', COMPLETED: '已送达', CANCELLED: '取消', TO_RETURN: '退货' };
 const SHOPEE_LOG_SHEET = 'Shopee同步日志';
 const P_ = PropertiesService.getScriptProperties();
 
@@ -59,7 +60,7 @@ function shopeeAuthCallback_(e) {
 
 // 按规格名称自动找到每一行对应的 Shopee 规格 ID
 function shopeeMatchModels() {
-  const sh = stockSheet_(), m = stockMap_(), byItem = {};
+  const sh = productSheet_(), m = productMap_(), byItem = {};
   Object.keys(m).forEach(k => (byItem[m[k].id] = byItem[m[k].id] || []).push(m[k]));
   let ok = 0; const miss = [];
   Object.keys(byItem).forEach(itemId => {
@@ -70,16 +71,16 @@ function shopeeMatchModels() {
       let hit = null;
       if (models.length === 1 && rows.length === 1) hit = models[0];
       else hit = models.find(x => norm_(x.name) === norm_(r.variant)) || null;
-      if (hit) { sh.getRange(r.row, SC.model + 1).setValue(String(hit.id)); ok++; }
+      if (hit) { sh.getRange(r.row, PC.model + 1).setValue(String(hit.id)); ok++; }
       else miss.push(r.name.slice(0, 30) + ' [' + r.variant + ']（Shopee 规格：' + models.map(x => x.name).join(' / ') + '）');
     });
   });
-  const msg = '已匹配 ' + ok + ' 个规格。' + (miss.length ? '\n\n以下没有匹配上，请在「Shopee规格ID」列手动填写：\n' + miss.slice(0, 30).join('\n') : '');
+  const msg = '已匹配 ' + ok + ' 个规格。' + (miss.length ? '\n\n以下没有匹配上，请在「产品总表」的「Shopee规格ID」列手动填写：\n' + miss.slice(0, 30).join('\n') : '');
   log_(msg);
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) { console.log(msg); }
 }
 
-// 把产品总表所有数量推送到 Shopee（第一次核对好库存后用）
+// 把库存表所有数量推送到 Shopee（第一次核对好库存后用）
 function shopeePushAll() {
   const sh = stockSheet_(), n = sh.getLastRow() - 1;
   if (n > 0) sh.getRange(2, SC.dirty + 1, n, 1).setValue('Y');
@@ -93,7 +94,7 @@ function shopeeEnable() {
   shopeeDisable(true);
   ScriptApp.newTrigger('shopeeSync').timeBased().everyMinutes(5).create();
   log_('已开启自动同步（每 5 分钟）');
-  try { SpreadsheetApp.getUi().alert('已开启：每 5 分钟自动同步一次。\n从现在起的 Shopee 新订单会自动扣减产品总表。'); } catch (e) {}
+  try { SpreadsheetApp.getUi().alert('已开启：每 5 分钟自动同步一次。\n从现在起的 Shopee 新订单会自动扣减库存表。'); } catch (e) {}
 }
 
 function shopeeDisable(silent) {
@@ -126,7 +127,7 @@ function pullOrders_() {
   const details = [];
   for (let i = 0; i < sns.length; i += 50) {
     const j = api_('get', '/api/v2/order/get_order_detail', { order_sn_list: sns.slice(i, i + 50).join(','),
-      response_optional_fields: 'item_list,order_status' });
+      response_optional_fields: 'item_list,order_status,total_amount,buyer_username' });
     (j.response.order_list || []).forEach(o => details.push(o));
   }
 
@@ -138,40 +139,55 @@ function pullOrders_() {
   } finally { lock.releaseLock(); }
 }
 
-// 根据 Shopee 订单状态扣减 / 加回库存（每张订单只扣一次）
+// Shopee 订单写进「订单」表（来源 = Shopee），并按状态扣减 / 加回库存（每张订单只扣一次）
 function applyOrders_(orders) {
   if (!orders.length) return;
-  const osh = simpleSheet_(SHOPEE_ORDER_SHEET, SHOPEE_ORDER_HEADERS, [0]);
-  const v = osh.getDataRange().getValues(), seen = {};
-  for (let i = 1; i < v.length; i++) seen[String(v[i][0])] = i + 1;
+  const osh = sheet_(), v = osh.getDataRange().getValues(), seen = {};
+  for (let i = 1; i < v.length; i++) if (String(v[i][C['来源']]) === 'Shopee') seen[String(v[i][C['订单号']])] = i + 1;
   const m = stockMap_(), byModel = {};
   Object.keys(m).forEach(k => { if (m[k].model !== '') byModel[m[k].id + '#' + m[k].model] = m[k]; });
-  const now = new Date();
 
   orders.forEach(o => {
     const sn = String(o.order_sn), st = String(o.order_status), cancelled = st === 'CANCELLED';
-    const lines = [], miss = [];
+    const zh = SHOPEE_STATUS[st] || st;
+    const lines = [], miss = [], text = [];
+    let sub = 0;
     (o.item_list || []).forEach(it => {
       const s = byModel[String(it.item_id) + '#' + String(it.model_id || 0)];
       const qty = Number(it.model_quantity_purchased) || 0;
+      sub += (Number(it.model_discounted_price) || 0) * qty;
+      text.push((it.item_name || it.item_id) + (it.model_name ? ' [' + it.model_name + ']' : '') + ' ×' + qty);
       if (s) lines.push({ id: s.id, variant: s.variant, qty: qty });
       else miss.push((it.item_name || it.item_id) + ' [' + (it.model_name || it.model_id) + '] ×' + qty);
     });
-    if (miss.length) log_('订单 ' + sn + ' 有商品不在产品总表 / 没填规格 ID，未扣减：' + miss.join('；'));
+    if (miss.length) log_('订单 ' + sn + ' 有商品不在库存表 / 没填规格 ID，未扣减：' + miss.join('；'));
     const row = seen[sn];
     if (!row) {
       const deduct = !cancelled && lines.length > 0;
       if (deduct) adjust_(lines, -1, 'Shopee 订单 ' + sn, true);
-      osh.appendRow([sn, st, JSON.stringify(lines), deduct ? 'Y' : '', now, now]);
+      const r = new Array(HEADERS.length).fill('');
+      r[C['下单时间']] = o.create_time ? new Date(o.create_time * 1000) : new Date();
+      r[C['订单号']] = sn;
+      r[C['状态']] = zh;
+      r[C['应付总计']] = Number(o.total_amount) || '';
+      r[C['姓名']] = o.buyer_username || '';
+      r[C['取货方式']] = 'Shopee 物流';
+      r[C['商品']] = text.join('\n');
+      r[C['商品合计']] = sub ? +sub.toFixed(2) : '';
+      r[C['备注']] = 'Shopee 状态：' + st;
+      r[C['明细']] = JSON.stringify(lines);
+      r[C['库存已扣']] = deduct ? 'Y' : '';
+      r[C['来源']] = 'Shopee';
+      osh.appendRow(r);
       seen[sn] = osh.getLastRow();
     } else {
-      const flag = osh.getRange(row, 4).getValue() === 'Y';
-      if (cancelled && flag) {
-        adjust_(parseLines_(osh.getRange(row, 3).getValue()), +1, 'Shopee 订单取消 ' + sn, false);   // 加回后要推送给 Shopee
-        osh.getRange(row, 4).setValue('');
+      const flag = osh.getRange(row, C['库存已扣'] + 1);
+      if (cancelled && flag.getValue() === 'Y') {
+        adjust_(parseLines_(osh.getRange(row, C['明细'] + 1).getValue()), +1, 'Shopee 订单取消 ' + sn, false);   // 加回后要推送给 Shopee
+        flag.setValue('');
       }
-      osh.getRange(row, 2).setValue(st);
-      osh.getRange(row, 6).setValue(now);
+      osh.getRange(row, C['状态'] + 1).setValue(zh);
+      osh.getRange(row, C['备注'] + 1).setValue('Shopee 状态：' + st);
     }
   });
 }

@@ -9,26 +9,30 @@
  *
  * 顾客没付款就离开的「待付款」行会留着，方便你查；可以直接删掉或改成「已释放」。
  *
- * 库存（「产品总表」工作表 = 所有商品的重量和库存数量的唯一记录）：
- *  - 第一次用：表格菜单「明月优选 → 同步商品列表到产品总表」，自动列出网站所有商品和规格
+ * 「产品总表」：商品资料（名称、分类、网站售价、重量、Shopee 规格 ID）。改售价、重量后网站自动更新
+ * 「库存」：所有库存数量的唯一记录：
+ *  - 第一次用：表格菜单「明月优选 → 同步商品列表到产品总表和库存表」，自动列出网站所有商品和规格
  *  - 网站实时读取这里的数量和重量（按总重量算运费）；顾客付款后自动扣减，订单改成「取消」自动加回
  *  - 补货 / 盘点时，直接改「库存数量」这一格，改动会自动记到「库存记录」，并推送到 Shopee
- *  - 没列在产品总表里的商品不限库存
+ *  - 没列在库存表里的商品不限库存
  *
  * Shopee 自动同步：见 shopee-sync.gs（同一个 Apps Script 项目里新建这个文件）
  */
 
-const SHEET_NAME = '订单';
+const SHEET_NAME = '订单';          // 所有订单（网站 + Shopee），「来源」列区分
 const NOTIFY_EMAIL = 'sams.choice.sg@gmail.com';   // 新订单通知发到这个邮箱（多个用逗号隔开）
-const STOCK_SHEET = '产品总表';
+const PRODUCT_SHEET = '产品总表';   // 只放商品资料：名称、分类、网站售价、重量、Shopee 规格 ID
+const STOCK_SHEET = '库存';         // 只放库存数量
 const LOG_SHEET = '库存记录';
 const SHOP_URL = 'https://katherine-gyw.github.io/moon-select/';
 const HOLD_MINUTES = 30;   // 付款页有效时间：这段时间内商品为顾客预留
 const HEADERS = ['下单时间', '订单号', '状态', '付款备注', '应付总计', '姓名', '电话', '取货方式', '地址',
-  '确认方式', 'WhatsApp', '邮箱', '商品', '商品合计', '运费', '备注', '付款时间', '明细', '库存已扣'];
-const STOCK_HEADERS = ['商品ID', '规格', '商品名称', '重量(kg)', '库存数量', '更新时间', 'Shopee规格ID', '待推送Shopee'];
+  '确认方式', 'WhatsApp', '邮箱', '商品', '商品合计', '运费', '备注', '付款时间', '明细', '库存已扣', '来源'];
+const PRODUCT_HEADERS = ['商品ID', '规格', '商品名称', '分类', '网站售价(S$)', '重量(kg)', 'Shopee规格ID'];
+const PC = { id: 0, variant: 1, name: 2, cat: 3, price: 4, weight: 5, model: 6 };
+const STOCK_HEADERS = ['商品ID', '规格', '商品名称', '库存数量', '更新时间', '待推送Shopee'];
 const LOG_HEADERS = ['时间', '商品ID', '规格', '商品名称', '变动', '变动后', '原因'];
-const SC = { id: 0, variant: 1, name: 2, weight: 3, qty: 4, time: 5, model: 6, dirty: 7 };
+const SC = { id: 0, variant: 1, name: 2, qty: 3, time: 4, dirty: 5 };
 const C = Object.fromEntries(HEADERS.map((h, i) => [h, i]));
 const TEXT_COLS = ['订单号', '付款备注', '电话', 'WhatsApp'];
 
@@ -42,7 +46,7 @@ function sheet_() {
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
     TEXT_COLS.forEach(n => sh.getRange(1, C[n] + 1, sh.getMaxRows(), 1).setNumberFormat('@'));
     const rule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(['待付款', '待核实', '已确认', '已送达', '取消', '已释放'], true).build();
+      .requireValueInList(['待付款', '待核实', '已确认', '待发货', '已发货', '已送达', '取消', '退货', '已释放'], true).build();
     sh.getRange(2, C['状态'] + 1, sh.getMaxRows() - 1, 1).setDataValidation(rule);
   } else if (sh.getLastColumn() < HEADERS.length) {
     sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');   // 旧表补上新列
@@ -64,7 +68,8 @@ function simpleSheet_(name, headers, textCols) {
   }
   return sh;
 }
-const stockSheet_ = () => simpleSheet_(STOCK_SHEET, STOCK_HEADERS, [SC.id, SC.variant, SC.model]);
+const productSheet_ = () => simpleSheet_(PRODUCT_SHEET, PRODUCT_HEADERS, [PC.id, PC.variant, PC.model]);
+const stockSheet_ = () => simpleSheet_(STOCK_SHEET, STOCK_HEADERS, [SC.id, SC.variant]);
 const logSheet_ = () => simpleSheet_(LOG_SHEET, LOG_HEADERS, [1, 2]);
 const key_ = (id, variant) => String(id).trim() + '|' + String(variant).trim();
 
@@ -76,7 +81,7 @@ function json_(o) {
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.code && e.parameter.shop_id) return shopeeAuthCallback_(e);   // Shopee 授权回调
-  if (e && e.parameter && e.parameter.action === 'stock') return json_({ ok: true, stock: available_(), weight: weights_() });
+  if (e && e.parameter && e.parameter.action === 'stock') { const pm = productMap_(); return json_({ ok: true, stock: available_(), weight: pick_(pm, 'weight'), price: pick_(pm, 'price') }); }
   return json_({ ok: true });
 }
 
@@ -124,6 +129,7 @@ function hold_(o) {
   row[C['商品合计']] = Number(o.subtotal) || 0;
   row[C['运费']] = Number(o.fee) || 0;
   row[C['备注']] = s(o.note);
+  row[C['来源']] = '网站';
   row[C['明细']] = JSON.stringify(lines);
   sheet_().appendRow(row);
   return { ok: true };
@@ -198,23 +204,35 @@ function cleanLines_(a) {
 }
 function parseLines_(x) { try { return cleanLines_(JSON.parse(x || '[]')); } catch (e) { return []; } }
 
-// 产品总表：{ key: { row, qty, name } }
+// 产品总表：{ key: { row, name, cat, price, weight, model } }
+function productMap_() {
+  const v = productSheet_().getDataRange().getValues(), m = {};
+  for (let i = 1; i < v.length; i++) {
+    if (!String(v[i][PC.id]).trim()) continue;
+    m[key_(v[i][PC.id], v[i][PC.variant])] = { row: i + 1, id: String(v[i][PC.id]).trim(), variant: String(v[i][PC.variant]).trim(),
+      name: v[i][PC.name], cat: v[i][PC.cat], price: Number(v[i][PC.price]) || 0, weight: Number(v[i][PC.weight]) || 0,
+      model: String(v[i][PC.model]).trim() };
+  }
+  return m;
+}
+function pick_(pm, f) {
+  const out = {};
+  Object.keys(pm).forEach(k => { if (pm[k][f] > 0) out[k] = pm[k][f]; });
+  return out;
+}
+
+// 库存表：{ key: { row, qty, name, model } }（Shopee 规格 ID 取自产品总表）
 function stockMap_() {
-  const v = stockSheet_().getDataRange().getValues(), m = {};
+  const v = stockSheet_().getDataRange().getValues(), m = {}, pm = productMap_();
   for (let i = 1; i < v.length; i++) {
     if (!String(v[i][SC.id]).trim()) continue;
     m[key_(v[i][SC.id], v[i][SC.variant])] = { row: i + 1, qty: Number(v[i][SC.qty]) || 0, name: v[i][SC.name],
       id: String(v[i][SC.id]).trim(), variant: String(v[i][SC.variant]).trim(),
-      model: String(v[i][SC.model]).trim(), dirty: v[i][SC.dirty] === 'Y', weight: Number(v[i][SC.weight]) || 0 };
+      dirty: v[i][SC.dirty] === 'Y' };
+    const p = pm[key_(v[i][SC.id], v[i][SC.variant])];
+    m[key_(v[i][SC.id], v[i][SC.variant])].model = p ? p.model : '';
   }
   return m;
-}
-
-// 每个规格的重量（kg），网站用来计算运费
-function weights_() {
-  const m = stockMap_(), out = {};
-  Object.keys(m).forEach(k => { if (m[k].weight > 0) out[k] = m[k].weight; });
-  return out;
 }
 
 // 可卖数量 = 库存数量 − 正在付款页（未超时）的预留
@@ -223,7 +241,7 @@ function available_() {
   Object.keys(m).forEach(k => out[k] = m[k].qty);
   const v = rows_(), cutoff = Date.now() - HOLD_MINUTES * 60000;
   for (let i = 1; i < v.length; i++) {
-    if (String(v[i][C['状态']]) !== '待付款') continue;
+    if (String(v[i][C['状态']]) !== '待付款' || String(v[i][C['来源']]) === 'Shopee') continue;   // Shopee 订单已直接扣库存
     const t = v[i][C['下单时间']];
     if (!(t instanceof Date) || t.getTime() < cutoff) continue;
     parseLines_(v[i][C['明细']]).forEach(l => { const k = key_(l.id, l.variant); if (k in out) out[k] -= l.qty; });
@@ -239,7 +257,7 @@ function adjust_(lines, sign, reason, fromShopee) {
   const sh = stockSheet_(), m = stockMap_(), log = [], warn = [], now = new Date();
   lines.forEach(l => {
     const s = m[key_(l.id, l.variant)];
-    if (!s) return;                        // 没列入产品总表 = 不限库存
+    if (!s) return;                        // 没列入库存表 = 不限库存
     s.qty += sign * l.qty;
     sh.getRange(s.row, SC.qty + 1, 1, 2).setValues([[s.qty, now]]);
     if (!fromShopee) sh.getRange(s.row, SC.dirty + 1).setValue('Y');
@@ -253,28 +271,34 @@ function adjust_(lines, sign, reason, fromShopee) {
 // 表格菜单
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('明月优选')
-    .addItem('同步商品列表到产品总表', 'syncProducts')
+    .addItem('同步商品列表到产品总表和库存表', 'syncProducts')
     .addSeparator()
     .addItem('Shopee ① 填写开发者信息', 'shopeeSetup')
     .addItem('Shopee ② 授权连接店铺', 'shopeeConnect')
     .addItem('Shopee ③ 自动匹配规格 ID', 'shopeeMatchModels')
-    .addItem('Shopee ④ 把产品总表数量全部推送到 Shopee', 'shopeePushAll')
+    .addItem('Shopee ④ 把库存表数量全部推送到 Shopee', 'shopeePushAll')
     .addItem('Shopee ⑤ 开启自动同步（每 5 分钟）', 'shopeeEnable')
     .addItem('Shopee 立即同步一次', 'shopeeSync')
     .addItem('Shopee 停止自动同步', 'shopeeDisable')
     .addToUi();
 }
 
-// 从网站读取所有商品和规格，把产品总表里没有的加进去（已有的不改动）
+// 从网站读取所有商品和规格，把库存表里没有的加进去（已有的不改动）
 function syncProducts() {
   const txt = UrlFetchApp.fetch(SHOP_URL + 'products.js?t=' + Date.now()).getContentText();
   const list = JSON.parse(txt.slice(txt.indexOf('['), txt.lastIndexOf(']') + 1));
-  const sh = stockSheet_(), m = stockMap_(), now = new Date(), add = [];
+  const CAT = { meat: '肉脯卤味', fruitnut: '果干坚果', snack: '饼干零食', drink: '饮品', ready: '方便速食', pantry: '粮油调味' };
+  const psh = productSheet_(), pm = productMap_(), ssh = stockSheet_(), sm = stockMap_(), now = new Date(), addP = [], addS = [];
   list.forEach(p => (p.v || []).forEach(v => {
-    if (!(key_(p.id, v.n) in m)) add.push([String(p.id), v.n, p.name, '', Number(v.s) || 0, now, '', '']);
+    const k = key_(p.id, v.n);
+    if (!(k in pm)) addP.push([String(p.id), v.n, p.name, CAT[p.cat] || p.cat || '', Number(v.p) || '', '', '']);
+    if (!(k in sm)) addS.push([String(p.id), v.n, p.name, Number(v.s) || 0, now, '']);
   }));
-  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, STOCK_HEADERS.length).setValues(add);
-  const msg = add.length ? '已添加 ' + add.length + ' 个规格。请填写每个规格的「重量(kg)」（网站按总重量算运费），并按实际库存核对「库存数量」。' : '产品总表已是最新，没有新商品。';
+  if (addP.length) psh.getRange(psh.getLastRow() + 1, 1, addP.length, PRODUCT_HEADERS.length).setValues(addP);
+  if (addS.length) ssh.getRange(ssh.getLastRow() + 1, 1, addS.length, STOCK_HEADERS.length).setValues(addS);
+  const msg = (addP.length || addS.length)
+    ? '产品总表新增 ' + addP.length + ' 个规格，库存表新增 ' + addS.length + ' 个规格。\n请在「产品总表」填写每个规格的「重量(kg)」（网站按总重量算运费），并在「库存」表按实际库存核对数量。'
+    : '产品总表和库存表都已是最新，没有新商品。';
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) { console.log(msg); }
 }
 
@@ -287,7 +311,8 @@ function onEdit(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    if (name === SHEET_NAME && r.getColumn() === C['状态'] + 1) {
+    if (name === SHEET_NAME && r.getColumn() === C['状态'] + 1 &&
+        sh.getRange(r.getRow(), C['来源'] + 1).getValue() !== 'Shopee') {   // Shopee 订单的库存由同步自动处理
       const row = r.getRow(), flag = sh.getRange(row, C['库存已扣'] + 1);
       const no = sh.getRange(row, C['订单号'] + 1).getValue();
       const lines = parseLines_(sh.getRange(row, C['明细'] + 1).getValue());

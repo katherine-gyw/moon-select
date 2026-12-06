@@ -980,9 +980,13 @@ function renderCS(){
 /* ---------- stock ---------- */
 const stTxt = s => s<=0 ? t("soldOut") : s<=CONFIG.lowStockAt ? t("lowStock") : t("inStockTxt");
 // 用 Google 表格「库存」里的实时数量覆盖商品数据
-function applyWeights(map){
-  if(!map) return;
-  P.forEach(p=>p.v.forEach(v=>{ const k=p.id+"|"+v.n; if(k in map && +map[k]>0) v.w=+map[k]; }));
+// 用 Google 表格「产品总表」里的重量、网站售价覆盖商品数据
+function applyInfo(weights, prices){
+  P.forEach(p=>{ p.v.forEach(v=>{ const k=p.id+"|"+v.n;
+      if(weights && +weights[k]>0) v.w=+weights[k];
+      if(prices && +prices[k]>0) v.p=+prices[k]; });
+    p.min=Math.min(...p.v.map(v=>v.p)); });
+  if(prices){ renderGrid(); renderMosaic(); if(cur) renderProduct(); }
   if(view==="cart") renderCart(); renderTotals();
 }
 function applyStock(map){
@@ -992,7 +996,7 @@ function applyStock(map){
   if(!pending){ cart.forEach(i=>i.q=Math.min(i.q, byId[i.id].v[i.vi].s)); cart=cart.filter(i=>i.q>0); save(); }
   renderGrid(); if(cur) renderProduct(); if(view==="cart") renderCart();
 }
-if(CONFIG.orderApi) fetch(CONFIG.orderApi+"?action=stock").then(r=>r.json()).then(j=>{ if(j.ok){ applyWeights(j.weight); applyStock(j.stock); } }).catch(()=>{});
+if(CONFIG.orderApi) fetch(CONFIG.orderApi+"?action=stock").then(r=>r.json()).then(j=>{ if(j.ok){ applyInfo(j.weight, j.price); applyStock(j.stock); } }).catch(()=>{});
 
 /* ---------- product modal ---------- */
 let cur = null;
